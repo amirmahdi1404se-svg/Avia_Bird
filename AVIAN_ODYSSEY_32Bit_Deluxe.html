@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AVIAN ODYSSEY — 32-BIT PIXEL SKIES DELUXE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070a12;
+      font-family: 'Silkscreen', 'Press Start 2P', ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #f8fafc;
+      touch-action: none;
+    }
+
+    .font-pixel-title { font-family: 'Press Start 2P', 'Silkscreen', ui-monospace, monospace; }
+
+    #gameCanvas, .pixel-canvas {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Dark Liquid Glass + Crisp Pixel UI */
+    .glass-panel {
+      background: rgba(10, 14, 24, 0.84);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-pill {
+      background: rgba(10, 14, 24, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-card {
+      background: rgba(20, 27, 44, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .glass-card:hover {
+      background: rgba(30, 41, 66, 0.9);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .glass-card:active { transform: scale(0.98); }
+
+    .glass-active {
+      background: rgba(180, 110, 20, 0.34) !important;
+      border-color: rgba(251, 191, 36, 0.78) !important;
+      color: #fef08a !important;
+    }
+
+    .btn-play {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      border: 1px solid rgba(254, 240, 138, 0.75);
+      border-radius: 12px;
+      color: #1c0f02;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 251, 235, 0.5),
+        0 6px 0 #78350f,
+        0 10px 24px rgba(217, 119, 6, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+    .btn-play:hover { filter: brightness(1.06); }
+    .btn-play:active {
+      transform: translateY(4px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 251, 235, 0.35),
+        0 2px 0 #78350f;
+    }
+
+    .btn-skill {
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.92), rgba(3, 105, 161, 0.92));
+      border: 1px solid rgba(186, 230, 253, 0.7);
+      border-radius: 12px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 0 #082f49,
+        0 8px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.07s ease, opacity 0.15s ease;
+    }
+    .btn-skill:active { transform: translateY(3px); }
+    .btn-skill.skill-cd {
+      background: rgba(30, 41, 59, 0.78);
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: 0 3px 0 #0f172a;
+      opacity: 0.78;
+    }
+
+    .pixel-scroll::-webkit-scrollbar { width: 6px; }
+    .pixel-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 6px; }
+    .pixel-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); border-radius: 6px; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.16s ease-out forwards; }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-bob { animation: floatBob 1.3s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+  <!-- True 32-Bit 320p Logical Pixel Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Dark Liquid Glass + Crisp Pixel UI -->
+  <div id="uiLayer" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-4">
+
+    <!-- TOP HUD BAR -->
+    <div class="flex items-start justify-between w-full max-w-6xl mx-auto gap-2">
+      <!-- Left: Golden Coins & Best Score -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <div class="glass-pill px-3 py-1.5 flex items-center gap-2" title="Golden Coins">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="3" y="1" width="6" height="10" fill="#b45309"/>
+            <rect x="2" y="2" width="8" height="8" fill="#f59e0b"/>
+            <rect x="3" y="2" width="6" height="8" fill="#fbbf24"/>
+            <rect x="4" y="3" width="4" height="6" fill="#fef08a"/>
+            <rect x="5" y="4" width="2" height="4" fill="#f59e0b"/>
+            <rect x="4" y="3" width="1" height="2" fill="#ffffff"/>
+          </svg>
+          <span id="hudFeathers" class="font-bold text-xs sm:text-sm text-amber-300">0</span>
+        </div>
+
+        <div class="glass-pill px-3 py-1.5 hidden sm:flex items-center gap-2 text-xs">
+          <span class="text-slate-400">BEST</span>
+          <span id="hudBest" class="font-bold text-white">0</span>
+        </div>
+      </div>
+
+      <!-- Center: Live Score & Close Call / Fever Multiplier -->
+      <div id="liveScoreBox" class="hidden flex-col items-center pointer-events-none select-none">
+        <div id="hudScore" class="font-pixel-title text-2xl sm:text-4xl text-white leading-none" style="text-shadow: 3px 3px 0 #05070d, -2px -2px 0 #05070d, 2px -2px 0 #05070d, -2px 2px 0 #05070d;">0</div>
+        <div id="hudStreakBadge" class="hidden mt-1.5 px-2.5 py-0.5 text-[9px] font-bold bg-amber-400 text-slate-950 rounded">
+          CLOSE CALL x2
+        </div>
+      </div>
+
+      <!-- Right: Active Power-Ups + Sound + Pause -->
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <div id="hudPowerupBars" class="hidden items-center gap-1.5 mr-1"></div>
+
+        <button id="btnToggleAudio" title="Toggle Sound FX" class="glass-pill w-9 h-9 flex items-center justify-center cursor-pointer hover:bg-slate-800/80">
+          <svg id="iconAudioOn" class="w-4 h-4" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="1" y="4" width="2" height="4" fill="#f8fafc"/>
+            <rect x="3" y="3" width="2" height="6" fill="#f8fafc"/>
+            <rect x="5" y="2" width="1" height="8" fill="#cbd5e1"/>
+            <rect x="8" y="4" width="1" height="4" fill="#fbbf24"/>
+            <rect x="10" y="3" width="1" height="6" fill="#fbbf24"/>
+          </svg>
+          <svg id="iconAudioOff" class="w-4 h-4 hidden" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="1" y="4" width="2" height="4" fill="#64748b"/>
+            <rect x="3" y="3" width="2" height="6" fill="#64748b"/>
+            <rect x="5" y="2" width="1" height="8" fill="#475569"/>
+            <rect x="8" y="4" width="1" height="1" fill="#ef4444"/>
+            <rect x="9" y="5" width="1" height="2" fill="#ef4444"/>
+            <rect x="10" y="4" width="1" height="1" fill="#ef4444"/>
+            <rect x="8" y="7" width="1" height="1" fill="#ef4444"/>
+            <rect x="10" y="7" width="1" height="1" fill="#ef4444"/>
+          </svg>
+        </button>
+
+        <button id="btnPause" title="Pause (P)" class="hidden glass-pill w-9 h-9 items-center justify-center cursor-pointer hover:bg-slate-800/80">
+          <svg class="w-4 h-4" viewBox="0 0 10 10" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="2" height="8" fill="#f8fafc"/>
+            <rect x="6" y="1" width="2" height="8" fill="#f8fafc"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- BIOME BANNER TOAST -->
+    <div id="biomeToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-0 transition-opacity duration-200">
+      <div class="glass-pill px-4 py-1.5 flex items-center gap-2">
+        <span class="w-2 h-2 bg-amber-400 rounded-sm inline-block"></span>
+        <span id="biomeToastText" class="text-[11px] font-bold tracking-wider uppercase text-amber-200">REDWOOD DAWN</span>
+      </div>
+    </div>
+
+    <!-- READY PROMPT -->
+    <div id="readyPrompt" class="hidden flex-col items-center justify-center my-auto pointer-events-none text-center px-4">
+      <div class="glass-pill px-5 py-3 animate-bob">
+        <span class="text-xs sm:text-sm font-bold text-amber-200">TAP, CLICK, OR PRESS SPACE TO FLY!</span>
+      </div>
+      <div id="readyBirdPerk" class="mt-2.5 text-[10px] text-slate-200 glass-pill px-3 py-1"></div>
+      <div id="readySkillHint" class="mt-1.5 text-[9px] text-sky-300 glass-pill px-2.5 py-0.5"></div>
+    </div>
+
+    <!-- ACTIVE SKILL BUTTON (IN-GAME BOTTOM RIGHT) -->
+    <div id="skillHudContainer" class="hidden fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-20 pointer-events-auto">
+      <button id="btnSkill" class="btn-skill px-3.5 py-2.5 flex items-center gap-2.5 min-w-[132px] cursor-pointer">
+        <canvas id="skillIconCanvas" width="16" height="16" class="pixel-canvas w-7 h-7 shrink-0 bg-slate-950/50 rounded p-0.5"></canvas>
+        <div class="flex flex-col items-start flex-1">
+          <span id="skillBtnName" class="font-pixel-title text-[8px] text-white leading-tight">GUST DASH</span>
+          <span class="text-[8px] text-sky-100 mt-0.5">SHIFT / E</span>
+          <div class="w-full h-1.5 bg-slate-950/80 rounded-sm overflow-hidden mt-1">
+            <div id="skillBarFill" class="h-full bg-sky-200 transition-all duration-75" style="width:100%"></div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- TITLE SCREEN OVERLAY -->
+    <div id="titleOverlay" class="mt-auto mb-1 sm:mb-3 mx-auto w-full max-w-lg pointer-events-auto animate-pop">
+      <div class="glass-panel p-4 sm:p-5 text-center">
+        <div class="inline-flex flex-wrap justify-center items-center gap-2 px-3 py-1 bg-slate-950/70 border border-white/10 rounded-full text-[9px] sm:text-[10px] text-amber-300 mb-2">
+          <span id="titleBiomeLabel">REDWOOD DAWN</span>
+          <span class="text-slate-500">•</span>
+          <span id="titleBirdLabel">GOLDEN EAGLE</span>
+          <span class="text-slate-500">•</span>
+          <span id="titleHatLabel" class="text-pink-300">NO HAT</span>
+          <span class="text-slate-500">•</span>
+          <span id="titlePetLabel" class="text-sky-300">NO PET</span>
+        </div>
+
+        <h1 class="font-pixel-title text-lg sm:text-2xl text-white leading-relaxed" style="text-shadow: 3px 3px 0 #05070d;">
+          AVIAN ODYSSEY
+        </h1>
+        <p class="text-[10px] tracking-[0.22em] text-amber-300 mt-0.5 mb-3">32-BIT PIXEL SKIES • DELUXE</p>
+
+        <!-- 3 Game Mode Pills -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button data-mode="endless" class="mode-pill glass-card glass-active py-2 px-1 text-center cursor-pointer">
+            <div class="text-[10px] font-bold">ENDLESS</div>
+            <div class="text-[8px] text-slate-300 mt-0.5">HORIZON</div>
+          </button>
+          <button data-mode="gale" class="mode-pill glass-card py-2 px-1 text-center text-slate-300 cursor-pointer">
+            <div class="text-[10px] font-bold">GALE FORCE</div>
+            <div class="text-[8px] text-amber-300 mt-0.5">FAST 1.5X</div>
+          </button>
+          <button data-mode="lowg" class="mode-pill glass-card py-2 px-1 text-center text-slate-300 cursor-pointer">
+            <div class="text-[10px] font-bold">THERMAL</div>
+            <div class="text-[8px] text-sky-300 mt-0.5">DRIFT</div>
+          </button>
+        </div>
+
+        <!-- Primary PLAY Button -->
+        <button id="btnTakeFlight" class="btn-play w-full py-3 font-pixel-title text-sm flex items-center justify-center gap-3 mb-3 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 10 10" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="2" height="8" fill="#1c0f02"/>
+            <rect x="4" y="2" width="2" height="6" fill="#1c0f02"/>
+            <rect x="6" y="3" width="2" height="4" fill="#1c0f02"/>
+            <rect x="8" y="4" width="1" height="2" fill="#1c0f02"/>
+          </svg>
+          <span>PLAY</span>
+        </button>
+
+        <!-- 4 Bottom Modal Buttons (Biomes, Birds, HATS, Sanctuary) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="btnOpenBiomes" class="glass-card py-2 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <span class="text-[10px] font-bold text-white">BIOMES</span>
+            <span class="text-[8px] text-slate-400">12 WORLDS</span>
+          </button>
+          <button id="btnOpenRoster" class="glass-card py-2 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+            <span class="text-[10px] font-bold text-white">BIRDS</span>
+            <span class="text-[8px] text-amber-300">18 SPECIES</span>
+          </button>
+          <button id="btnOpenHats" class="glass-card py-2 px-1 flex flex-col items-center justify-center gap-0.5 cursor-pointer border-pink-400/30">
+            <span class="text-[10px] font-bold text-pink-300">HAT SHOP</span>
+            <span class="text-[8px] text-slate-300">12 FUN HATS</span>
+          </button>
+          <button id="btnOpenSanctuary" class="glass-card py-2 px-1 flex flex-col items-center justify-center gap-0.5 relative cursor-pointer">
+            <span class="text-[10px] font-bold text-white">SANCTUARY</span>
+            <span class="text-[8px] text-slate-400">PETS &amp; GEAR</span>
+            <span id="missionDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-emerald-400 rounded-full border border-slate-950"></span>
+          </button>
+        </div>
+        <div class="text-[8px] text-slate-400 mt-2">TIP: TAP THE BIRD ABOVE FOR A SURPRISE!</div>
+      </div>
+    </div>
+
+    <!-- BIOMES MODAL (12 WORLDS) -->
+    <div id="biomesModal" class="hidden fixed inset-0 z-30 bg-black/70 flex items-center justify-center p-3 sm:p-5 pointer-events-auto">
+      <div class="glass-panel w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden animate-pop">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h2 class="font-pixel-title text-xs sm:text-sm text-white">BIOMES (12)</h2>
+            <p class="text-[10px] text-slate-400 mt-1">Switch worlds live behind the menu</p>
+          </div>
+          <button id="btnCloseBiomes" class="glass-card w-9 h-9 text-xs font-bold text-white cursor-pointer">X</button>
+        </div>
+        <div class="px-4 pt-3 pb-1 flex items-center justify-between text-xs">
+          <span class="text-slate-300">Auto-cycle biome every 15 pts</span>
+          <button id="btnAutoCycle" class="px-3 py-1 rounded border font-bold cursor-pointer">ON</button>
+        </div>
+        <div id="biomesGrid" class="p-4 overflow-y-auto pixel-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- AVIAN ROSTER MODAL (18 BIRDS) -->
+    <div id="rosterModal" class="hidden fixed inset-0 z-30 bg-black/70 flex items-center justify-center p-3 sm:p-5 pointer-events-auto">
+      <div class="glass-panel w-full max-w-3xl max-h-[86vh] flex flex-col overflow-hidden animate-pop">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h2 class="font-pixel-title text-xs sm:text-sm text-white">AVIAN ROSTER (18)</h2>
+            <p class="text-[10px] text-slate-400 mt-1">Every bird has a Passive Perk, Active Skill &amp; wears your Hat!</p>
+          </div>
+          <button id="btnCloseRoster" class="glass-card w-9 h-9 text-xs font-bold text-white cursor-pointer">X</button>
+        </div>
+        <div id="rosterGrid" class="p-4 overflow-y-auto pixel-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- HAT BOUTIQUE MODAL (12 HILARIOUS HATS) -->
+    <div id="hatsModal" class="hidden fixed inset-0 z-30 bg-black/70 flex items-center justify-center p-3 sm:p-5 pointer-events-auto">
+      <div class="glass-panel w-full max-w-3xl max-h-[86vh] flex flex-col overflow-hidden animate-pop">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h2 class="font-pixel-title text-xs sm:text-sm text-pink-300">BIRD HAT SHOP (12)</h2>
+            <p class="text-[10px] text-slate-400 mt-1">Dress up ANY bird with silly animated pixel hats!</p>
+          </div>
+          <button id="btnCloseHats" class="glass-card w-9 h-9 text-xs font-bold text-white cursor-pointer">X</button>
+        </div>
+        <div id="hatsGrid" class="p-4 overflow-y-auto pixel-scroll grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </div>
+
+    <!-- SANCTUARY MODAL (COMPANIONS, TRAILS, UPGRADES, MISSIONS) -->
+    <div id="sanctuaryModal" class="hidden fixed inset-0 z-30 bg-black/70 flex items-center justify-center p-3 sm:p-5 pointer-events-auto">
+      <div class="glass-panel w-full max-w-2xl max-h-[86vh] flex flex-col overflow-hidden animate-pop">
+        <div class="p-4 border-b border-white/10 flex items-center justify-between">
+          <div>
+            <h2 class="font-pixel-title text-xs sm:text-sm text-white">SANCTUARY</h2>
+            <p class="text-[10px] text-slate-400 mt-1">Companions, Trails, Upgrades &amp; Missions</p>
+          </div>
+          <button id="btnCloseSanctuary" class="glass-card w-9 h-9 text-xs font-bold text-white cursor-pointer">X</button>
+        </div>
+        <div class="px-4 pt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-tab="pets" class="sanct-tab glass-card glass-active py-2 text-[10px] font-bold cursor-pointer">PETS (5)</button>
+          <button data-tab="trails" class="sanct-tab glass-card py-2 text-[10px] font-bold text-slate-300 cursor-pointer">TRAILS (6)</button>
+          <button data-tab="upgrades" class="sanct-tab glass-card py-2 text-[10px] font-bold text-slate-300 cursor-pointer">UPGRADES</button>
+          <button data-tab="missions" class="sanct-tab glass-card py-2 text-[10px] font-bold text-slate-300 cursor-pointer">MISSIONS</button>
+        </div>
+        <div id="tabPanelPets" class="p-4 overflow-y-auto pixel-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="tabPanelTrails" class="hidden p-4 overflow-y-auto pixel-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="tabPanelUpgrades" class="hidden p-4 overflow-y-auto pixel-scroll space-y-2.5"></div>
+        <div id="tabPanelMissions" class="hidden p-4 overflow-y-auto pixel-scroll space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pauseModal" class="hidden fixed inset-0 z-30 bg-black/70 flex items-center justify-center p-4 pointer-events-auto">
+      <div class="glass-panel w-full max-w-xs p-5 text-center animate-pop">
+        <h2 class="font-pixel-title text-sm text-white mb-1">PAUSED</h2>
+        <p class="text-[10px] text-slate-400 mb-5">Take a breather</p>
+        <div class="space-y-2.5">
+          <button id="btnResume" class="btn-play w-full py-2.5 font-pixel-title text-xs cursor-pointer">RESUME</button>
+          <button id="btnPauseRestart" class="glass-card w-full py-2.5 text-xs font-bold text-white cursor-pointer">RESTART</button>
+          <button id="btnPauseMenu" class="glass-card w-full py-2.5 text-xs font-bold text-slate-400 cursor-pointer">TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameOverModal" class="hidden fixed inset-0 z-30 bg-black/75 flex items-center justify-center p-4 pointer-events-auto">
+      <div class="glass-panel w-full max-w-md p-5 text-center animate-pop">
+        <div id="goNewBestBadge" class="hidden mb-2 inline-block px-3 py-1 bg-amber-400 text-slate-950 font-bold text-[10px] rounded">
+          NEW HIGH SCORE!
+        </div>
+
+        <h2 class="font-pixel-title text-base text-white">FLIGHT OVER</h2>
+        <p id="goSpeciesSubtitle" class="text-[10px] text-slate-400 mt-1 mb-4">Golden Eagle • Redwood Dawn</p>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-950/70 p-3 rounded-lg border border-white/10 mb-3">
+          <div class="border-r border-white/10 pr-2">
+            <div class="text-[10px] text-slate-400">SCORE</div>
+            <div id="goScore" class="font-pixel-title text-2xl text-white mt-1">0</div>
+          </div>
+          <div class="pl-2">
+            <div class="text-[10px] text-slate-400">BEST</div>
+            <div id="goBest" class="font-pixel-title text-2xl text-amber-300 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-5">
+          <div class="bg-slate-950/60 p-2 rounded-lg border border-white/10">
+            <div class="text-[9px] text-slate-400">COINS</div>
+            <div id="goFeathers" class="text-xs font-bold text-amber-300 mt-1">+0</div>
+          </div>
+          <div class="bg-slate-950/60 p-2 rounded-lg border border-white/10">
+            <div class="text-[9px] text-slate-400">CLOSE CALL</div>
+            <div id="goCloseCalls" class="text-xs font-bold text-sky-300 mt-1">0</div>
+          </div>
+          <div class="bg-slate-950/60 p-2 rounded-lg border border-white/10">
+            <div class="text-[9px] text-slate-400">MAX STREAK</div>
+            <div id="goMaxStreak" class="text-xs font-bold text-emerald-300 mt-1">x1</div>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5">
+          <button id="btnPlayAgain" class="btn-play flex-1 py-3 font-pixel-title text-xs cursor-pointer">FLY AGAIN</button>
+          <button id="btnGoTitle" class="glass-card px-4 py-3 text-xs font-bold text-slate-200 cursor-pointer">TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SYSTEM TOAST -->
+    <div id="sysToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+      <div id="sysToastText" class="glass-pill px-4 py-2 text-xs font-bold text-amber-200"></div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * AVIAN ODYSSEY: 32-BIT PIXEL SKIES — DELUXE EDITION
+ * 18 Birds • 12 Funny Animated Hats • Pixel-Art Power-Up Icons • On-Path Loot
+ * ============================================================================
+ */
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'avian_odyssey_32bit_v4';
+  const LEGACY_KEY = 'avian_odyssey_32bit_v3';
+
+  // --------------------------------------------------------------------------
+  // 1. 12 DISTINCT 32-BIT NATURAL BIOMES
+  // --------------------------------------------------------------------------
+  const BIOMES = [
+    {
+      id: 'redwood', name: 'Redwood Dawn', tag: 'Mossy Sequoia • Pollen',
+      swatch: ['#162438', '#9c563a', '#fad282'],
+      skyBands: ['#162438', '#3c3648', '#8c4c38', '#d9884a', '#f2b866', '#fad282'],
+      sunCol: '#fff9d6', sunHalo: '#f7c96d', cloudCol: '#fce8c0', cloudShade: '#c4865c',
+      mtnFar: '#2c394a', mtnMid: '#1d3028', waterTop: '#22524a', waterBot: '#0d2424',
+      pillarDark: '#2a160c', pillarMid: '#59311c', pillarLight: '#8c5332', pillarHi: '#b5764c',
+      capCol: '#4d7c0f', capHi: '#a3e635', weather: 'spores', landmark: 'pines'
+    },
+    {
+      id: 'alpine', name: 'Alpine Fjord', tag: 'Snowy Granite • Snowflakes',
+      swatch: ['#0f1a30', '#38689c', '#c7e6fa'],
+      skyBands: ['#0f1a30', '#1c355c', '#335f94', '#5b90c4', '#94c5e8', '#c7e6fa'],
+      sunCol: '#f0f9ff', sunHalo: '#bae6fd', cloudCol: '#e8f5ff', cloudShade: '#8eb2d1',
+      mtnFar: '#395578', mtnMid: '#233a54', waterTop: '#245278', waterBot: '#0e2238',
+      pillarDark: '#1e293b', pillarMid: '#475569', pillarLight: '#94a3b8', pillarHi: '#cbd5e1',
+      capCol: '#e2e8f0', capHi: '#ffffff', weather: 'snow', landmark: 'peaks'
+    },
+    {
+      id: 'rainforest', name: 'Rainforest Falls', tag: 'Temple Vines • Butterflies',
+      swatch: ['#0b2620', '#23755c', '#abebc2'],
+      skyBands: ['#0b2620', '#134538', '#206b54', '#429c78', '#78cc9f', '#abebc2'],
+      sunCol: '#fefce8', sunHalo: '#bbf7d0', cloudCol: '#e0fce9', cloudShade: '#6fb38e',
+      mtnFar: '#164a3c', mtnMid: '#0d3025', waterTop: '#15665c', waterBot: '#062b28',
+      pillarDark: '#1c261b', pillarMid: '#3f523c', pillarLight: '#6b8566', pillarHi: '#93ad8d',
+      capCol: '#15803d', capHi: '#4ade80', weather: 'butterflies', landmark: 'waterfalls'
+    },
+    {
+      id: 'sahara', name: 'Sahara Dunes', tag: 'Sandstone • Dusk Motes',
+      swatch: ['#381828', '#c45821', '#fde28a'],
+      skyBands: ['#381828', '#732b28', '#b84f21', '#e07d2f', '#f5b349', '#fde28a'],
+      sunCol: '#fef08a', sunHalo: '#fbbf24', cloudCol: '#fde99e', cloudShade: '#d47031',
+      mtnFar: '#964724', mtnMid: '#703116', waterTop: '#2c6c73', waterBot: '#113036',
+      pillarDark: '#592a11', pillarMid: '#a35829', pillarLight: '#de9754', pillarHi: '#f5c282',
+      capCol: '#d97706', capHi: '#fde047', weather: 'dust', landmark: 'dunes'
+    },
+    {
+      id: 'sakura', name: 'Sakura Valley', tag: 'Cedar Pillars • Pink Petals',
+      swatch: ['#29254a', '#a15b86', '#ffd9e9'],
+      skyBands: ['#29254a', '#543c6b', '#8f517c', '#c27a9e', '#e8abc6', '#ffd9e9'],
+      sunCol: '#fff1f2', sunHalo: '#fbcfe8', cloudCol: '#ffe8f2', cloudShade: '#c486a3',
+      mtnFar: '#4a3b63', mtnMid: '#33274a', waterTop: '#43456e', waterBot: '#1a1c33',
+      pillarDark: '#2b1e22', pillarMid: '#593d44', pillarLight: '#8f6972', pillarHi: '#ba959e',
+      capCol: '#ec4899', capHi: '#fbcfe8', weather: 'petals', landmark: 'volcano'
+    },
+    {
+      id: 'bamboo', name: 'Moonlit Bamboo', tag: 'Bamboo Stalks • Fireflies',
+      swatch: ['#060b14', '#153142', '#356b6e'],
+      skyBands: ['#060b14', '#0c1829', '#132a3b', '#1b404d', '#28575e', '#356b6e'],
+      sunCol: '#f1f5f9', sunHalo: '#94a3b8', cloudCol: '#395869', cloudShade: '#1a303d',
+      mtnFar: '#102630', mtnMid: '#09171e', waterTop: '#14353b', waterBot: '#061518',
+      pillarDark: '#102615', pillarMid: '#29572f', pillarLight: '#539449', pillarHi: '#86c76b',
+      capCol: '#4d7c0f', capHi: '#a3e635', weather: 'fireflies', landmark: 'bamboo'
+    },
+    {
+      id: 'basalt', name: 'Basalt Tempest', tag: 'Volcanic Rain • Lightning',
+      swatch: ['#0a0c12', '#262a38', '#6b4137'],
+      skyBands: ['#0a0c12', '#151824', '#222636', '#33313d', '#4f3a3b', '#6b4137'],
+      sunCol: '#fca5a5', sunHalo: '#991b1b', cloudCol: '#313647', cloudShade: '#171a26',
+      mtnFar: '#1a1d29', mtnMid: '#10121a', waterTop: '#212633', waterBot: '#0a0c12',
+      pillarDark: '#09090b', pillarMid: '#27272a', pillarLight: '#52525b', pillarHi: '#71717a',
+      capCol: '#ea580c', capHi: '#fb923c', weather: 'storm', landmark: 'canyon'
+    },
+    {
+      id: 'autumn', name: 'Autumn Maple', tag: 'Crimson Pillars • Leaves',
+      swatch: ['#301522', '#b53f28', '#f7c96e'],
+      skyBands: ['#301522', '#662428', '#a63b26', '#d66b2d', '#eda045', '#f7c96e'],
+      sunCol: '#fef3c7', sunHalo: '#f59e0b', cloudCol: '#fed7aa', cloudShade: '#c2572b',
+      mtnFar: '#6b2722', mtnMid: '#471917', waterTop: '#4d3124', waterBot: '#1f120d',
+      pillarDark: '#450a0a', pillarMid: '#991b1b', pillarLight: '#dc2626', pillarHi: '#f87171',
+      capCol: '#b45309', capHi: '#fbbf24', weather: 'maple', landmark: 'pines'
+    },
+    {
+      id: 'crystal', name: 'Crystal Cavern', tag: 'Amethyst Spires • Sparkles',
+      swatch: ['#0f071f', '#4c1d95', '#22d3ee'],
+      skyBands: ['#0a0514', '#180d30', '#2b1652', '#352269', '#253c6e', '#17526b'],
+      sunCol: '#e0f2fe', sunHalo: '#a855f7', cloudCol: '#4c1d95', cloudShade: '#2e1065',
+      mtnFar: '#2a0f5c', mtnMid: '#1a1642', waterTop: '#0e7490', waterBot: '#072a42',
+      pillarDark: '#3b0764', pillarMid: '#7e22ce', pillarLight: '#c084fc', pillarHi: '#e9d5ff',
+      capCol: '#06b6d4', capHi: '#a5f3fc', weather: 'sparkles', landmark: 'crystals'
+    },
+    {
+      id: 'coral', name: 'Coral Lagoon', tag: 'Tropical Reef • Bubbles',
+      swatch: ['#06485c', '#0ea5e9', '#a5f3fc'],
+      skyBands: ['#073040', '#0c6882', '#06a6c4', '#38ccf0', '#7ce8fc', '#cffafe'],
+      sunCol: '#fef9c3', sunHalo: '#bae6fd', cloudCol: '#f0fdff', cloudShade: '#67e8f9',
+      mtnFar: '#0f766e', mtnMid: '#115e59', waterTop: '#0891b2', waterBot: '#063344',
+      pillarDark: '#881337', pillarMid: '#e11d48', pillarLight: '#fb7185', pillarHi: '#fda4af',
+      capCol: '#f59e0b', capHi: '#fde047', weather: 'bubbles', landmark: 'palms'
+    },
+    {
+      id: 'aurora', name: 'Aurora Tundra', tag: 'Ice Monoliths • Aurora',
+      swatch: ['#040712', '#065f46', '#34d399'],
+      skyBands: ['#040712', '#081226', '#0c2436', '#0d3b42', '#0f4c45', '#152d42'],
+      sunCol: '#f8fafc', sunHalo: '#34d399', cloudCol: '#1d384a', cloudShade: '#0d1d29',
+      mtnFar: '#152238', mtnMid: '#0a1220', waterTop: '#0f3d3e', waterBot: '#04141a',
+      pillarDark: '#0c4a6e', pillarMid: '#0284c7', pillarLight: '#38bdf8', pillarHi: '#bae6fd',
+      capCol: '#10b981', capHi: '#6ee7b7', weather: 'snow', landmark: 'aurora'
+    },
+    {
+      id: 'citadel', name: 'Ancient Citadel', tag: 'Carved Columns • Gold',
+      swatch: ['#2b0f1f', '#9a3412', '#fcd34d'],
+      skyBands: ['#240c1a', '#5c1a26', '#9e3421', '#d66e2a', '#f0a643', '#fcd97c'],
+      sunCol: '#fef08a', sunHalo: '#f59e0b', cloudCol: '#fed7aa', cloudShade: '#c2410c',
+      mtnFar: '#59231e', mtnMid: '#3b1714', waterTop: '#4a3028', waterBot: '#1d110e',
+      pillarDark: '#423126', pillarMid: '#856b56', pillarLight: '#c4aa91', pillarHi: '#e8d7c5',
+      capCol: '#b45309', capHi: '#fde047', weather: 'embers', landmark: 'citadel'
+    }
+  ];
+
+  // --------------------------------------------------------------------------
+  // 2. 18 PLAYABLE 32-BIT BIRDS (PASSIVE PERK + ACTIVE SKILL + ICON)
+  // --------------------------------------------------------------------------
+  const BIRDS = [
+    {
+      id: 'eagle', name: 'Golden Eagle', price: 0,
+      perk: 'Balanced flight & stable glide',
+      skillName: 'GUST DASH', skillDesc: 'Invulnerable forward burst', skillCD: 6.0, skillIcon: 'dash',
+      pal: { O: '#1a1008', H: '#f8fafc', h: '#cbd5e1', B: '#854d27', b: '#5c3114', L: '#d99b52', W: '#6b3a19', S: '#3b1d0a', K: '#facc15', k: '#ca8a04', E: '#111827', G: '#ffffff', R: '#f472b6', T: '#4a2511', C: '#fde047' },
+      crest: 'none'
+    },
+    {
+      id: 'duck', name: 'Rubber Duck', price: 90,
+      perk: 'Bounces safely off water 1x/run!',
+      skillName: 'QUACK WAVE', skillDesc: 'Sonic quack smashes pillars!', skillCD: 6.0, skillIcon: 'quack',
+      pal: { O: '#2e1d04', H: '#fde047', h: '#eab308', B: '#facc15', b: '#ca8a04', L: '#fef9c3', W: '#eab308', S: '#a16207', K: '#f97316', k: '#ea580c', E: '#09090b', G: '#ffffff', R: '#fb7185', T: '#facc15', C: '#fef08a' },
+      crest: 'tuft'
+    },
+    {
+      id: 'falcon', name: 'Peregrine Falcon', price: 110,
+      perk: '+40% Coin Magnet radius',
+      skillName: 'MACH SURGE', skillDesc: 'High-speed shatter dash', skillCD: 6.5, skillIcon: 'dash',
+      pal: { O: '#0f172a', H: '#334155', h: '#1e293b', B: '#475569', b: '#334155', L: '#e2e8f0', W: '#1e293b', S: '#0f172a', K: '#facc15', k: '#ca8a04', E: '#09090b', G: '#ffffff', R: '#fb7185', T: '#1e293b', C: '#38bdf8' },
+      crest: 'sleek'
+    },
+    {
+      id: 'penguin', name: 'Chubby Penguin', price: 160,
+      perk: '+30% Shield duration & cozy slide',
+      skillName: 'BELLY SLIDE', skillDesc: 'Icy torpedo dash + chill', skillCD: 6.5, skillIcon: 'ice',
+      pal: { O: '#020617', H: '#1e293b', h: '#0f172a', B: '#1e293b', b: '#0f172a', L: '#f8fafc', W: '#334155', S: '#0f172a', K: '#fb923c', k: '#ea580c', E: '#09090b', G: '#ffffff', R: '#fda4af', T: '#1e293b', C: '#7dd3fc' },
+      crest: 'none'
+    },
+    {
+      id: 'kingfisher', name: 'Azure Kingfisher', price: 200,
+      perk: 'Bonus points skimming water',
+      skillName: 'HYDRO SHIELD', skillDesc: 'Grants protective bubble shield', skillCD: 7.0, skillIcon: 'shield',
+      pal: { O: '#082032', H: '#0ea5e9', h: '#0284c7', B: '#0284c7', b: '#0369a1', L: '#fb923c', W: '#0369a1', S: '#0c4a6e', K: '#1e293b', k: '#0f172a', E: '#09090b', G: '#ffffff', R: '#fda4af', T: '#0284c7', C: '#38bdf8' },
+      crest: 'tuft'
+    },
+    {
+      id: 'flamingo', name: 'Disco Flamingo', price: 250,
+      perk: 'Wider Close Call zone + groove',
+      skillName: 'DISCO FEVER', skillDesc: '2X Score + rainbow coin drop', skillCD: 7.5, skillIcon: 'disco',
+      pal: { O: '#3b0726', H: '#f472b6', h: '#db2777', B: '#ec4899', b: '#be185d', L: '#fbcfe8', W: '#f43f5e', S: '#9d174d', K: '#1e293b', k: '#f8fafc', E: '#09090b', G: '#ffffff', R: '#fef08a', T: '#db2777', C: '#fde047' },
+      crest: 'tuft'
+    },
+    {
+      id: 'owl', name: 'Snowy Owl', price: 290,
+      perk: 'Starts run with Wind Shield',
+      skillName: 'FROST NOVA', skillDesc: 'Slows obstacles & time', skillCD: 7.5, skillIcon: 'ice',
+      pal: { O: '#1e293b', H: '#ffffff', h: '#e2e8f0', B: '#f1f5f9', b: '#cbd5e1', L: '#ffffff', W: '#cbd5e1', S: '#94a3b8', K: '#475569', k: '#334155', E: '#eab308', G: '#ffffff', R: '#fda4af', T: '#cbd5e1', C: '#e0f2fe' },
+      crest: 'ears'
+    },
+    {
+      id: 'pirate', name: 'Pirate Parrot', price: 340,
+      perk: '+60% Coin loot value!',
+      skillName: 'CANNON FIRE', skillDesc: 'Fires 3 obstacle-smashing balls', skillCD: 7.0, skillIcon: 'cannon',
+      pal: { O: '#1c0909', H: '#22c55e', h: '#15803d', B: '#16a34a', b: '#166534', L: '#fde047', W: '#ef4444', S: '#2563eb', K: '#fef3c7', k: '#d97706', E: '#09090b', G: '#ffffff', R: '#fb7185', T: '#ef4444', C: '#fde047' },
+      crest: 'tuft'
+    },
+    {
+      id: 'macaw', name: 'Scarlet Macaw', price: 380,
+      perk: '+50% Golden Coin value',
+      skillName: 'COIN STORM', skillDesc: 'Magnetizes & spawns coins', skillCD: 7.0, skillIcon: 'coins',
+      pal: { O: '#260808', H: '#ef4444', h: '#b91c1c', B: '#dc2626', b: '#991b1b', L: '#f87171', W: '#facc15', S: '#2563eb', K: '#fef3c7', k: '#d97706', E: '#09090b', G: '#ffffff', R: '#fde047', T: '#1d4ed8', C: '#facc15' },
+      crest: 'tuft'
+    },
+    {
+      id: 'hummingbird', name: 'Ruby Hummingbird', price: 460,
+      perk: 'Snappy agile micro-flaps',
+      skillName: 'CHRONO HOVER', skillDesc: 'Brief slow-mo & altitude hold', skillCD: 7.0, skillIcon: 'clock',
+      pal: { O: '#05241a', H: '#10b981', h: '#047857', B: '#059669', b: '#065f46', L: '#f43f5e', W: '#34d399', S: '#065f46', K: '#1e293b', k: '#0f172a', E: '#09090b', G: '#ffffff', R: '#fda4af', T: '#047857', C: '#34d399' },
+      crest: 'none'
+    },
+    {
+      id: 'cyber', name: 'Cyber Robo-Owl', price: 510,
+      perk: 'Built-in passive Coin Magnet',
+      skillName: 'ORBITAL LASER', skillDesc: 'Fires mega laser vaporizing pillars', skillCD: 8.0, skillIcon: 'laser',
+      pal: { O: '#020617', H: '#94a3b8', h: '#475569', B: '#64748b', b: '#334155', L: '#22d3ee', W: '#38bdf8', S: '#0369a1', K: '#facc15', k: '#ca8a04', E: '#f43f5e', G: '#ffffff', R: '#22d3ee', T: '#475569', C: '#22d3ee' },
+      crest: 'ears'
+    },
+    {
+      id: 'raven', name: 'Midnight Raven', price: 540,
+      perk: '2x Close Call bonus points',
+      skillName: 'SHADOW PHASE', skillDesc: 'Phase through obstacles briefly', skillCD: 7.5, skillIcon: 'phase',
+      pal: { O: '#05050a', H: '#312e81', h: '#1e1b4b', B: '#1e1b4b', b: '#0f0e24', L: '#4338ca', W: '#3730a3', S: '#1e1b4b', K: '#94a3b8', k: '#64748b', E: '#38bdf8', G: '#ffffff', R: '#a855f7', T: '#1e1b4b', C: '#c084fc' },
+      crest: 'sleek'
+    },
+    {
+      id: 'toucan', name: 'Emerald Toucan', price: 620,
+      perk: 'Wider obstacle gap luck',
+      skillName: 'CANOPY BOUNCE', skillDesc: 'Auto-save lift + wind shield', skillCD: 7.0, skillIcon: 'shield',
+      pal: { O: '#09090b', H: '#18181b', h: '#09090b', B: '#18181b', b: '#09090b', L: '#fde047', W: '#10b981', S: '#047857', K: '#f97316', k: '#ea580c', E: '#09090b', G: '#ffffff', R: '#4ade80', T: '#ef4444', C: '#4ade80' },
+      crest: 'none'
+    },
+    {
+      id: 'puffin', name: 'Arctic Puffin', price: 720,
+      perk: 'Extra shield duration',
+      skillName: 'ICE BARRIER', skillDesc: 'Long icy shield + chill', skillCD: 7.5, skillIcon: 'ice',
+      pal: { O: '#0f172a', H: '#f8fafc', h: '#cbd5e1', B: '#1e293b', b: '#0f172a', L: '#ffffff', W: '#334155', S: '#0f172a', K: '#f97316', k: '#ef4444', E: '#09090b', G: '#ffffff', R: '#fda4af', T: '#1e293b', C: '#38bdf8' },
+      crest: 'none'
+    },
+    {
+      id: 'pigeon', name: 'Cosmic Pigeon', price: 790,
+      perk: 'Tiny hitbox + starts with Magnet',
+      skillName: 'BREAD NUKE', skillDesc: 'Phase + slow-mo + coin trail!', skillCD: 7.5, skillIcon: 'phase',
+      pal: { O: '#0f0728', H: '#c084fc', h: '#7e22ce', B: '#6366f1', b: '#3730a3', L: '#a5f3fc', W: '#22d3ee', S: '#4338ca', K: '#fde047', k: '#f59e0b', E: '#fde047', G: '#ffffff', R: '#f472b6', T: '#38bdf8', C: '#fde047' },
+      crest: 'sleek'
+    },
+    {
+      id: 'phoenix', name: 'Sunfire Phoenix', price: 860,
+      perk: '1 free revive per run',
+      skillName: 'SOLAR FLARE', skillDesc: 'Shatters nearby obstacles', skillCD: 8.5, skillIcon: 'fire',
+      pal: { O: '#2e0b05', H: '#f97316', h: '#c2410c', B: '#ea580c', b: '#9a3412', L: '#fde047', W: '#ef4444', S: '#b91c1c', K: '#fef08a', k: '#eab308', E: '#09090b', G: '#ffffff', R: '#fef08a', T: '#facc15', C: '#fde047' },
+      crest: 'crown'
+    },
+    {
+      id: 'crane', name: 'Sakura Crane', price: 980,
+      perk: 'Gentle graceful glide gravity',
+      skillName: 'PETAL DRIFT', skillDesc: 'Slow-mo + petal coin shower', skillCD: 7.5, skillIcon: 'coins',
+      pal: { O: '#1f1624', H: '#fff1f2', h: '#fbcfe8', B: '#fdf2f8', b: '#f9a8d4', L: '#ffffff', W: '#f472b6', S: '#be185d', K: '#fbbf24', k: '#d97706', E: '#09090b', G: '#ffffff', R: '#f472b6', T: '#ec4899', C: '#f43f5e' },
+      crest: 'tuft'
+    },
+    {
+      id: 'simurgh', name: 'Royal Simurgh', price: 1250,
+      perk: 'Legend all-rounder + 1 revive',
+      skillName: 'CELESTIAL DIVE', skillDesc: 'Invulnerable dash + score burst', skillCD: 8.0, skillIcon: 'fire',
+      pal: { O: '#081a24', H: '#06b6d4', h: '#0891b2', B: '#0e7490', b: '#155e75', L: '#fde047', W: '#f59e0b', S: '#b45309', K: '#fef08a', k: '#ca8a04', E: '#09090b', G: '#ffffff', R: '#f472b6', T: '#22d3ee', C: '#fde047' },
+      crest: 'crown'
+    }
+  ];
+
+  // --------------------------------------------------------------------------
+  // 2B. 12 HILARIOUS BUYABLE PIXEL HATS FOR ALL BIRDS!
+  // --------------------------------------------------------------------------
+  const HATS = [
+    { id: 'none', name: 'No Hat', price: 0, desc: 'Natural fluffy feathers', quip: 'AU NATUREL!' },
+    { id: 'party', name: 'Party Cone', price: 75, desc: 'Polka-dot cone with bouncy pom!', quip: 'PARTY TIME!' },
+    { id: 'crown', name: 'Tiny Crown', price: 95, desc: 'Smol gold crown for a sky king', quip: 'BOW DOWN!' },
+    { id: 'propeller', name: 'Propeller Cap', price: 120, desc: 'Animated spinning beanie!', quip: 'NYOOM!' },
+    { id: 'chef', name: 'Chef Toque', price: 140, desc: 'Let the bird cook!', quip: 'LET HIM COOK!' },
+    { id: 'tophat', name: 'Dapper Top Hat', price: 160, desc: 'Very distinguished gentleman', quip: 'INDUBITABLY!' },
+    { id: 'cowboy', name: 'Cowboy Hat', price: 180, desc: 'Rootin tootin sky flappin', quip: 'YEEHAW!' },
+    { id: 'wizard', name: 'Wizard Hat', price: 200, desc: 'Starry magical pointy hat', quip: 'ABRACADABRA!' },
+    { id: 'pirate', name: 'Pirate Tricorne', price: 220, desc: 'Ahoy! Skull captain hat', quip: 'ARRR MATEY!' },
+    { id: 'shades', name: 'Deal With It', price: 240, desc: 'Coolest pixel shades in the sky', quip: 'TOO COOL!' },
+    { id: 'frog', name: 'Derpy Frog Hat', price: 260, desc: 'Cute frog with googly eyes!', quip: 'RIBBIT!' },
+    { id: 'halo', name: 'Angel Halo', price: 300, desc: 'Floating bobbing golden halo', quip: 'SO PURE!' }
+  ];
+
+  function drawHat32(g, hatId, time) {
+    if (!hatId || hatId === 'none') return;
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+
+    switch (hatId) {
+      case 'crown':
+        px(13, 2, 9, 5, '#090d16');
+        px(14, 5, 7, 2, '#f59e0b');
+        px(14, 3, 2, 3, '#fde047');
+        px(17, 2, 2, 4, '#fde047');
+        px(20, 3, 1, 3, '#fde047');
+        px(15, 5, 1, 1, '#ef4444');
+        px(18, 5, 1, 1, '#38bdf8');
+        break;
+      case 'party':
+        px(14, 5, 7, 2, '#090d16');
+        px(15, 3, 5, 3, '#090d16');
+        px(16, 1, 3, 3, '#090d16');
+        px(15, 5, 5, 1, '#ec4899');
+        px(16, 3, 3, 2, '#a855f7');
+        px(17, 2, 1, 2, '#ec4899');
+        px(16, 4, 1, 1, '#fde047');
+        px(18, 5, 1, 1, '#38bdf8');
+        // Bouncy pom-pom
+        const pomY = Math.sin(time * 10) > 0 ? 0 : 1;
+        px(16, pomY, 3, 2, '#fde047');
+        px(17, pomY, 1, 1, '#ffffff');
+        break;
+      case 'propeller':
+        px(12, 4, 11, 3, '#090d16');
+        px(13, 4, 3, 2, '#ef4444');
+        px(16, 4, 3, 2, '#fde047');
+        px(19, 4, 3, 2, '#3b82f6');
+        px(21, 6, 3, 1, '#1d4ed8');
+        // Spinning propeller!
+        px(17, 2, 1, 2, '#94a3b8');
+        const spin = ((time * 22) | 0) % 3;
+        if (spin === 0) { px(13, 1, 9, 1, '#f8fafc'); px(14, 1, 2, 1, '#ef4444'); px(19, 1, 2, 1, '#38bdf8'); }
+        else if (spin === 1) { px(15, 1, 5, 1, '#fde047'); }
+        else { px(16, 1, 3, 1, '#f8fafc'); }
+        break;
+      case 'chef':
+        px(12, 1, 11, 6, '#090d16');
+        px(13, 2, 9, 4, '#ffffff');
+        px(14, 1, 3, 2, '#ffffff');
+        px(18, 1, 3, 2, '#ffffff');
+        px(13, 5, 9, 2, '#e2e8f0');
+        px(15, 3, 1, 2, '#cbd5e1');
+        px(19, 3, 1, 2, '#cbd5e1');
+        break;
+      case 'tophat':
+        px(11, 5, 13, 2, '#090d16');
+        px(13, 0, 9, 6, '#090d16');
+        px(14, 1, 7, 4, '#1e293b');
+        px(15, 1, 2, 4, '#334155');
+        px(14, 4, 7, 1, '#ef4444');
+        px(12, 5, 11, 1, '#1e293b');
+        break;
+      case 'cowboy':
+        px(10, 4, 15, 3, '#090d16');
+        px(13, 2, 9, 4, '#090d16');
+        px(11, 5, 13, 1, '#92400e');
+        px(11, 4, 2, 1, '#b45309');
+        px(22, 4, 2, 1, '#b45309');
+        px(14, 2, 7, 3, '#b45309');
+        px(17, 2, 1, 1, '#78350f');
+        px(14, 4, 7, 1, '#fde047');
+        break;
+      case 'wizard':
+        px(10, 5, 14, 2, '#090d16');
+        px(12, 3, 9, 3, '#090d16');
+        px(13, 1, 6, 3, '#090d16');
+        px(11, 5, 12, 1, '#6d28d9');
+        px(13, 3, 7, 2, '#7c3aed');
+        px(14, 1, 4, 2, '#8b5cf6');
+        px(12, 0, 3, 2, '#7c3aed');
+        px(15, 3, 1, 1, '#fde047');
+        px(18, 4, 1, 1, '#fde047');
+        break;
+      case 'pirate':
+        px(10, 3, 15, 4, '#090d16');
+        px(13, 1, 9, 3, '#090d16');
+        px(11, 4, 13, 2, '#1e293b');
+        px(14, 2, 7, 3, '#1e293b');
+        px(11, 3, 13, 1, '#f59e0b');
+        // Tiny pixel skull
+        px(16, 3, 3, 2, '#ffffff');
+        px(17, 5, 1, 1, '#ffffff');
+        px(16, 4, 1, 1, '#090d16');
+        px(18, 4, 1, 1, '#090d16');
+        break;
+      case 'shades':
+        // Deal with it shades right over the eyes!
+        px(13, 8, 10, 2, '#090d16');
+        px(17, 8, 6, 4, '#090d16');
+        px(18, 9, 4, 2, '#111827');
+        px(18, 9, 1, 1, '#ffffff');
+        px(19, 10, 1, 1, '#ffffff');
+        px(21, 9, 1, 1, '#38bdf8');
+        break;
+      case 'frog':
+        // Cute green frog hood with big googly eyes on top!
+        px(11, 4, 13, 3, '#090d16');
+        px(12, 4, 11, 2, '#22c55e');
+        px(13, 1, 4, 4, '#090d16');
+        px(19, 1, 4, 4, '#090d16');
+        px(14, 2, 2, 2, '#ffffff');
+        px(20, 2, 2, 2, '#ffffff');
+        px(15, 2, 1, 1, '#090d16');
+        px(21, 2, 1, 1, '#090d16');
+        px(13, 5, 2, 1, '#f472b6');
+        px(20, 5, 2, 1, '#f472b6');
+        break;
+      case 'halo':
+        const bob = Math.round(Math.sin(time * 6) * 1.2);
+        px(13, 1 + bob, 9, 3, 'rgba(253, 224, 71, 0.35)');
+        px(14, 1 + bob, 7, 1, '#fde047');
+        px(14, 3 + bob, 7, 1, '#f59e0b');
+        px(13, 2 + bob, 1, 1, '#fde047');
+        px(21, 2 + bob, 1, 1, '#fde047');
+        px(15, 1 + bob, 2, 1, '#ffffff');
+        break;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 2C. PIXEL-ART POWER-UP & SKILL ICON SPRITES (16x16)
+  // --------------------------------------------------------------------------
+  function makeIconCanvas(drawFn) {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const g = c.getContext('2d');
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+    drawFn(px);
+    return c;
+  }
+
+  const POWERUP_ICONS = {
+    magnet: makeIconCanvas(px => {
+      // Glowing purple badge + classic Red/Silver U-Magnet
+      px(2, 1, 12, 14, '#05070d');
+      px(1, 2, 14, 12, '#05070d');
+      px(2, 2, 12, 12, '#4c1d95');
+      px(3, 3, 10, 10, '#7e22ce');
+      // Magnet U-shape
+      px(4, 4, 3, 7, '#ef4444');
+      px(9, 4, 3, 7, '#ef4444');
+      px(4, 10, 8, 3, '#dc2626');
+      px(5, 11, 6, 1, '#fca5a5');
+      // Silver tips
+      px(4, 4, 3, 2, '#e2e8f0');
+      px(9, 4, 3, 2, '#e2e8f0');
+      px(4, 4, 1, 1, '#ffffff');
+      px(9, 4, 1, 1, '#ffffff');
+      // Sparkles
+      px(7, 2, 2, 1, '#fde047');
+    }),
+    shield: makeIconCanvas(px => {
+      // Crisp Cyan Knight Shield
+      px(2, 1, 12, 11, '#05070d');
+      px(3, 11, 10, 2, '#05070d');
+      px(5, 13, 6, 2, '#05070d');
+      px(3, 2, 10, 9, '#0284c7');
+      px(4, 11, 8, 1, '#0284c7');
+      px(6, 12, 4, 2, '#0284c7');
+      px(4, 3, 8, 7, '#38bdf8');
+      px(5, 10, 6, 2, '#38bdf8');
+      // White cross / shine
+      px(7, 3, 2, 8, '#e0f2fe');
+      px(5, 6, 6, 2, '#e0f2fe');
+      px(4, 3, 2, 2, '#ffffff');
+    }),
+    slowmo: makeIconCanvas(px => {
+      // Golden/Emerald Hourglass
+      px(2, 1, 12, 14, '#05070d');
+      px(3, 2, 10, 2, '#f59e0b');
+      px(3, 12, 10, 2, '#f59e0b');
+      px(4, 4, 8, 8, '#064e3b');
+      px(4, 4, 8, 3, '#34d399');
+      px(6, 7, 4, 2, '#a7f3d0');
+      px(5, 9, 6, 3, '#34d399');
+      // Sand glint
+      px(5, 4, 2, 1, '#ffffff');
+      px(7, 7, 2, 3, '#fde047');
+      px(6, 10, 4, 2, '#fde047');
+    }),
+    doubleScore: makeIconCanvas(px => {
+      // Golden 2X Star Badge
+      px(1, 2, 14, 12, '#05070d');
+      px(2, 1, 12, 14, '#05070d');
+      px(2, 2, 12, 12, '#d97706');
+      px(3, 3, 10, 10, '#facc15');
+      px(3, 3, 10, 2, '#fef08a');
+      // Pixel "2"
+      px(3, 5, 4, 1, '#1c0f02');
+      px(6, 6, 1, 1, '#1c0f02');
+      px(3, 7, 4, 1, '#1c0f02');
+      px(3, 8, 1, 2, '#1c0f02');
+      px(3, 10, 4, 1, '#1c0f02');
+      // Pixel "X"
+      px(9, 5, 1, 2, '#1c0f02');
+      px(12, 5, 1, 2, '#1c0f02');
+      px(10, 7, 2, 2, '#1c0f02');
+      px(9, 9, 1, 2, '#1c0f02');
+      px(12, 9, 1, 2, '#1c0f02');
+    })
+  };
+
+  const SKILL_ICONS = {
+    dash: makeIconCanvas(px => {
+      px(2, 6, 8, 4, '#38bdf8'); px(9, 4, 5, 8, '#fde047'); px(13, 6, 2, 4, '#ffffff');
+      px(1, 3, 5, 2, '#bae6fd'); px(1, 11, 5, 2, '#bae6fd');
+    }),
+    quack: makeIconCanvas(px => {
+      px(2, 5, 5, 6, '#fde047'); px(7, 6, 3, 4, '#f97316');
+      px(11, 4, 2, 8, '#38bdf8'); px(14, 2, 2, 12, '#bae6fd');
+    }),
+    ice: makeIconCanvas(px => {
+      px(7, 1, 2, 14, '#e0f2fe'); px(1, 7, 14, 2, '#e0f2fe');
+      px(4, 4, 8, 8, '#38bdf8'); px(6, 6, 4, 4, '#ffffff');
+    }),
+    shield: POWERUP_ICONS.shield,
+    disco: makeIconCanvas(px => {
+      px(4, 3, 8, 10, '#f472b6'); px(3, 4, 10, 8, '#c084fc');
+      px(5, 5, 2, 2, '#fde047'); px(9, 5, 2, 2, '#38bdf8');
+      px(5, 9, 2, 2, '#4ade80'); px(9, 9, 2, 2, '#ffffff');
+    }),
+    cannon: makeIconCanvas(px => {
+      px(3, 4, 9, 9, '#1e293b'); px(4, 5, 7, 7, '#475569');
+      px(5, 6, 2, 2, '#cbd5e1'); px(11, 2, 3, 3, '#f97316'); px(12, 1, 2, 2, '#fde047');
+    }),
+    coins: makeIconCanvas(px => {
+      px(4, 3, 8, 10, '#f59e0b'); px(5, 4, 6, 8, '#fde047'); px(6, 5, 2, 3, '#ffffff');
+    }),
+    clock: POWERUP_ICONS.slowmo,
+    laser: makeIconCanvas(px => {
+      px(1, 5, 14, 6, '#f43f5e'); px(1, 6, 14, 4, '#22d3ee'); px(1, 7, 14, 2, '#ffffff');
+    }),
+    phase: makeIconCanvas(px => {
+      px(4, 2, 8, 12, '#7e22ce'); px(3, 4, 10, 8, '#c084fc');
+      px(5, 5, 2, 2, '#ffffff'); px(9, 5, 2, 2, '#ffffff');
+    }),
+    fire: makeIconCanvas(px => {
+      px(4, 5, 8, 9, '#ef4444'); px(5, 3, 6, 10, '#f97316'); px(6, 6, 4, 6, '#fde047');
+    })
+  };
+
+  // Parametric 32x32 Offscreen Pixel-Art Bird Sprite Generator
+  const birdCache = {};
+  function buildBirdSprite(sp, wingFrame, expression) {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const g = c.getContext('2d');
+    const p = sp.pal;
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+
+    // Tail feathers
+    const tailY = wingFrame === 'up' ? 19 : (wingFrame === 'down' ? 17 : 18);
+    px(3, tailY - 1, 6, 5, p.O);
+    px(4, tailY, 5, 3, p.T);
+    px(4, tailY, 3, 1, p.L);
+
+    // Body (3-tone shading + dark outline)
+    px(8, 13, 15, 12, p.O);
+    px(9, 12, 13, 14, p.O);
+    px(9, 14, 13, 10, p.B);
+    px(10, 13, 11, 11, p.B);
+    px(10, 21, 11, 3, p.b);
+    px(13, 16, 8, 7, p.L);
+
+    // Head
+    px(11, 6, 13, 10, p.O);
+    px(12, 5, 11, 12, p.O);
+    px(12, 7, 11, 9, p.H);
+    px(13, 6, 9, 9, p.H);
+    px(12, 13, 10, 2, p.h);
+
+    // Crest / Plumes
+    if (sp.crest === 'crown') {
+      px(14, 2, 7, 4, p.O);
+      px(15, 3, 1, 3, p.C); px(17, 2, 1, 4, p.C); px(19, 3, 1, 3, p.C);
+    } else if (sp.crest === 'tuft') {
+      px(15, 3, 4, 3, p.O); px(16, 4, 2, 2, p.C);
+    } else if (sp.crest === 'ears') {
+      px(12, 4, 2, 2, p.O); px(20, 4, 2, 2, p.O);
+    } else if (sp.crest === 'sleek') {
+      px(10, 7, 3, 2, p.O); px(11, 7, 2, 1, p.C);
+    }
+
+    // Species-specific Beak
+    const beakW = sp.id === 'toucan' ? 6 : (sp.id === 'hummingbird' || sp.id === 'crane' || sp.id === 'duck' ? 5 : 4);
+    px(23, 10, beakW + 1, 5, p.O);
+    px(23, 11, beakW, 2, p.K);
+    px(23, 13, beakW - 1, 1, p.k);
+
+    // Dynamic Cute Expressions
+    if (expression === 'blink') {
+      px(18, 10, 4, 1, p.O);
+    } else if (expression === 'happy') {
+      px(18, 9, 1, 1, p.O); px(19, 8, 2, 1, p.O); px(21, 9, 1, 1, p.O);
+    } else if (expression === 'surprised') {
+      px(18, 8, 4, 4, p.G);
+      px(19, 9, 2, 2, p.E);
+      px(23, 12, 2, 2, p.O);
+    } else if (expression === 'focused') {
+      px(18, 8, 4, 4, p.E);
+      px(19, 9, 2, 2, p.G);
+      px(17, 7, 5, 1, p.O);
+    } else if (expression === 'dizzy') {
+      px(18, 9, 1, 1, p.O); px(20, 9, 1, 1, p.O);
+      px(19, 10, 1, 1, p.R);
+      px(18, 11, 1, 1, p.O); px(20, 11, 1, 1, p.O);
+    } else {
+      px(18, 8, 4, 4, p.E);
+      px(19, 8, 2, 2, p.G);
+    }
+    // Rosy cheeks
+    px(17, 12, expression === 'happy' ? 3 : 2, 2, p.R);
+
+    // Tiny kicking pixel feet
+    const footY = wingFrame === 'up' ? 24 : 25;
+    px(13, footY, 2, 2, p.K);
+    px(17, footY, 2, 2, p.K);
+
+    // Articulated 3-frame Wings + Dash wing
+    if (wingFrame === 'up') {
+      px(7, 7, 8, 9, p.O);
+      px(8, 8, 6, 7, p.W);
+      px(8, 12, 5, 3, p.S);
+      px(9, 8, 3, 2, p.L);
+    } else if (wingFrame === 'down') {
+      px(9, 17, 8, 9, p.O);
+      px(10, 18, 6, 7, p.W);
+      px(10, 22, 5, 3, p.S);
+    } else if (wingFrame === 'dash') {
+      px(4, 14, 11, 6, p.O);
+      px(5, 15, 9, 4, p.C);
+      px(6, 16, 7, 2, p.W);
+    } else {
+      px(8, 14, 9, 6, p.O);
+      px(9, 15, 7, 4, p.W);
+      px(9, 17, 6, 2, p.S);
+    }
+    return c;
+  }
+
+  function getBirdSprite(spId, wingFrame, expression) {
+    const key = `${spId}_${wingFrame}_${expression}`;
+    if (!birdCache[key]) {
+      const sp = BIRDS.find(b => b.id === spId) || BIRDS[0];
+      birdCache[key] = buildBirdSprite(sp, wingFrame, expression);
+    }
+    return birdCache[key];
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. 5 PIXEL COMPANIONS (14x14) & 6 FLIGHT TRAILS & UPGRADES & MISSIONS
+  // --------------------------------------------------------------------------
+  const PETS = [
+    { id: 'none', name: 'No Companion', price: 0, desc: 'Fly solo through the skies', col1: '#475569', col2: '#94a3b8' },
+    { id: 'chick', name: 'Baby Chick', price: 160, desc: '+10% Golden Coins & happy hops', col1: '#fde047', col2: '#f97316' },
+    { id: 'wisp', name: 'Firefly Wisp', price: 280, desc: 'Soft glow + passive coin magnet', col1: '#a3e635', col2: '#fef08a' },
+    { id: 'frost', name: 'Frost Puff', price: 420, desc: 'Slightly slower obstacle speed', col1: '#7dd3fc', col2: '#ffffff' },
+    { id: 'dragon', name: 'Mini Dragon', price: 620, desc: 'Shoots fireball to smash crystal barriers!', col1: '#ef4444', col2: '#fbbf24' }
+  ];
+
+  const petCache = {};
+  PETS.forEach(pt => {
+    if (pt.id === 'none') return;
+    petCache[pt.id] = [0, 1].map(f => {
+      const c = document.createElement('canvas');
+      c.width = 14; c.height = 14;
+      const g = c.getContext('2d');
+      g.fillStyle = '#090d16'; g.fillRect(2, 3, 10, 8);
+      g.fillStyle = pt.col1; g.fillRect(3, 4, 8, 6);
+      g.fillStyle = pt.col2; g.fillRect(9, 6, 3, 2);
+      g.fillStyle = '#090d16'; g.fillRect(8, 5, 2, 2);
+      g.fillStyle = '#ffffff'; g.fillRect(8, 5, 1, 1);
+      g.fillStyle = pt.col2; g.fillRect(4, f === 0 ? 2 : 8, 4, 3);
+      return c;
+    });
+  });
+
+  const TRAILS = [
+    { id: 'wind', name: 'Wind Whisps', price: 0, colors: ['#f8fafc', '#cbd5e1'], desc: 'Crisp airy wind pixels' },
+    { id: 'sparkle', name: 'Sparkle Dust', price: 120, colors: ['#fef08a', '#ffffff'], desc: 'Twinkling bright dust' },
+    { id: 'sakura', name: 'Sakura Petals', price: 200, colors: ['#fbcfe8', '#f472b6'], desc: 'Drifting pink petals' },
+    { id: 'embers', name: 'Golden Embers', price: 300, colors: ['#fde047', '#f97316', '#ef4444'], desc: 'Warm glowing sparks' },
+    { id: 'frost', name: 'Frost Crystals', price: 400, colors: ['#e0f2fe', '#38bdf8'], desc: 'Chilly ice crystals' },
+    { id: 'rainbow', name: 'Rainbow Pixels', price: 540, colors: ['#f43f5e', '#f59e0b', '#4ade80', '#38bdf8', '#c084fc'], desc: 'Vibrant prism pixels' }
+  ];
+
+  const UPGRADES = [
+    { id: 'magnet', name: 'Coin Magnet', desc: 'Longer magnet duration', baseCost: 75, baseVal: 8.0, step: 1.8, unit: 's' },
+    { id: 'shield', name: 'Wind Shield', desc: 'Longer shield duration', baseCost: 85, baseVal: 7.0, step: 1.6, unit: 's' },
+    { id: 'value', name: 'Coin Value', desc: 'Bonus coin multiplier', baseCost: 100, baseVal: 100, step: 20, unit: '%' },
+    { id: 'skill', name: 'Skill Cooldown', desc: 'Faster Active Skill recharge', baseCost: 90, baseVal: 100, step: -10, unit: '%' }
+  ];
+
+  const MISSION_POOL = [
+    { type: 'score', target: 15, reward: 80, text: 'Score 15 in a single flight' },
+    { type: 'score', target: 30, reward: 150, text: 'Score 30 in a single flight' },
+    { type: 'feathers', target: 25, reward: 85, text: 'Collect 25 Golden Coins' },
+    { type: 'closecall', target: 3, reward: 95, text: 'Perform 3 Close Call near-misses' },
+    { type: 'skill', target: 3, reward: 90, text: 'Activate your Bird Skill 3 times' }
+  ];
+
+  // Safe Sandboxed Storage (with migration from v3)
+  function createDefaultSave() {
+    return {
+      feathers: 150,
+      bestScores: { endless: 0, gale: 0, lowg: 0 },
+      unlockedBirds: ['eagle'],
+      equippedBird: 'eagle',
+      unlockedHats: ['none'],
+      equippedHat: 'none',
+      unlockedPets: ['none'],
+      equippedPet: 'none',
+      unlockedTrails: ['wind'],
+      equippedTrail: 'wind',
+      selectedBiome: 0,
+      autoCycleBiomes: true,
+      upgrades: { magnet: 1, shield: 1, value: 1, skill: 1 },
+      audioEnabled: true,
+      missions: [
+        { id: 1, type: 'score', target: 12, progress: 0, reward: 75, text: 'Score 12 in a single flight' },
+        { id: 2, type: 'skill', target: 3, progress: 0, reward: 85, text: 'Activate your Bird Skill 3 times' },
+        { id: 3, type: 'feathers', target: 20, progress: 0, reward: 80, text: 'Collect 20 Golden Coins' }
+      ]
+    };
+  }
+
+  function loadSave() {
+    const def = createDefaultSave();
+    try {
+      const raw = window.localStorage ? (window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_KEY)) : null;
+      if (!raw) return def;
+      const p = JSON.parse(raw);
+      return {
+        ...def,
+        ...p,
+        bestScores: { ...def.bestScores, ...(p.bestScores || {}) },
+        upgrades: { ...def.upgrades, ...(p.upgrades || {}) },
+        unlockedHats: Array.isArray(p.unlockedHats) ? p.unlockedHats : ['none'],
+        equippedHat: p.equippedHat || 'none'
+      };
+    } catch (e) {
+      return def;
+    }
+  }
+  let saveData = loadSave();
+  function persistSave() {
+    try {
+      if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+    } catch (e) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. PROCEDURAL 16-BIT CHIPTUNE WEB AUDIO ENGINE
+  // --------------------------------------------------------------------------
+  class ChiptuneAudio {
+    constructor() { this.ctx = null; }
+    init() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      } catch (e) {}
+    }
+    tone(type, f1, f2, dur, vol = 0.06, delay = 0) {
+      if (!saveData.audioEnabled) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const t0 = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t0);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+        g.gain.setValueAtTime(vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.01);
+      } catch (e) {}
+    }
+    flap() { this.tone('triangle', 280, 560, 0.07, 0.08); this.tone('square', 400, 640, 0.035, 0.02, 0.01); }
+    quack() { this.tone('sawtooth', 520, 310, 0.09, 0.085, 0); this.tone('square', 420, 260, 0.07, 0.05, 0.03); }
+    laser() { this.tone('sawtooth', 1400, 260, 0.22, 0.07, 0); this.tone('square', 980, 180, 0.18, 0.05, 0.02); }
+    cannon() { this.tone('sawtooth', 160, 42, 0.16, 0.09, 0); this.tone('triangle', 110, 36, 0.18, 0.09, 0.02); }
+    score(m = 1) { this.tone('square', 523.25 * m, 523.25 * m, 0.055, 0.045, 0); this.tone('square', 783.99 * m, 783.99 * m, 0.09, 0.045, 0.05); }
+    feather() { this.tone('square', 987.77, 987.77, 0.045, 0.038, 0); this.tone('square', 1318.5, 1318.5, 0.08, 0.038, 0.04); }
+    megaCoin() { [880, 1174.66, 1567.98].forEach((f, i) => this.tone('square', f, f, 0.07, 0.048, i * 0.035)); }
+    closeCall() { this.tone('triangle', 440, 880, 0.1, 0.065, 0); this.tone('square', 1174.66, 1567.98, 0.09, 0.035, 0.04); }
+    skill() { this.tone('sawtooth', 340, 1020, 0.12, 0.06); this.tone('square', 680, 1360, 0.09, 0.04, 0.03); }
+    powerup() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone('square', f, f, 0.075, 0.045, i * 0.045)); }
+    shatter() { this.tone('sawtooth', 880, 180, 0.1, 0.06); this.tone('square', 1200, 320, 0.08, 0.04, 0.03); }
+    crash() { this.tone('square', 220, 65, 0.14, 0.085, 0); this.tone('triangle', 150, 50, 0.18, 0.09, 0.04); }
+  }
+  const audio = new ChiptuneAudio();
+
+  // --------------------------------------------------------------------------
+  // 5. 320p LOGICAL PIXEL CANVAS & BAYER-DITHERED SKY CACHE
+  // --------------------------------------------------------------------------
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  const LOGICAL_H = 320;
+  const WATER_H = 44;
+  const AIR_H = LOGICAL_H - WATER_H;
+  let LOGICAL_W = 568;
+
+  const skyCache = [];
+  function rebuildSkyCache() {
+    skyCache.length = 0;
+    const w = Math.max(1, LOGICAL_W | 0);
+    const h = Math.max(1, AIR_H | 0);
+    BIOMES.forEach(b => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { alpha: false });
+      const bands = b.skyBands;
+      const bandH = Math.ceil(h / bands.length);
+      for (let i = 0; i < bands.length; i++) {
+        const y0 = i * bandH;
+        g.fillStyle = bands[i];
+        g.fillRect(0, y0, w, bandH + 1);
+        if (i < bands.length - 1) {
+          g.fillStyle = bands[i + 1];
+          const dy = y0 + bandH - 4;
+          for (let x = 0; x < w; x += 2) {
+            g.fillRect(x, dy, 1, 1);
+            g.fillRect(x + 1, dy + 1, 1, 1);
+            g.fillRect(x, dy + 2, 1, 1);
+            g.fillRect(x + 1, dy + 3, 1, 1);
+          }
+        }
+      }
+      skyCache.push(c);
+    });
+  }
+
+  function resizePixelCanvas() {
+    const ww = Math.max(1, window.innerWidth || 568);
+    const wh = Math.max(1, window.innerHeight || 320);
+    LOGICAL_W = Math.max(240, Math.min(640, Math.round(LOGICAL_H * (ww / wh))));
+    canvas.width = Math.max(1, LOGICAL_W);
+    canvas.height = Math.max(1, LOGICAL_H);
+    ctx.imageSmoothingEnabled = false;
+    rebuildSkyCache();
+  }
+  window.addEventListener('resize', resizePixelCanvas);
+  resizePixelCanvas();
+
+  // --------------------------------------------------------------------------
+  // 6. OBJECT POOLS (PARTICLES, POPUPS, OBSTACLES, COLLECTIBLES, PROJECTILES)
+  // --------------------------------------------------------------------------
+  const MAX_PARTICLES = 150;
+  const particlePool = Array.from({ length: MAX_PARTICLES }, () => ({
+    active: false, x: 0, y: 0, vx: 0, vy: 0, size: 2, col: '#fff', life: 0, kind: 'feather'
+  }));
+  function spawnParticle(x, y, vx, vy, size, col, life, kind = 'feather') {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particlePool[i];
+      if (!p.active) {
+        p.active = true; p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+        p.size = size; p.col = col; p.life = life; p.kind = kind;
+        return;
+      }
+    }
+  }
+
+  const MAX_POPUPS = 22;
+  const popupPool = Array.from({ length: MAX_POPUPS }, () => ({
+    active: false, x: 0, y: 0, text: '', col: '#fef08a', life: 0
+  }));
+  function addPopup(x, y, text, col = '#fef08a') {
+    for (let i = 0; i < MAX_POPUPS; i++) {
+      const p = popupPool[i];
+      if (!p.active) {
+        p.active = true; p.x = x; p.y = y; p.text = text; p.col = col; p.life = 0.95;
+        return;
+      }
+    }
+  }
+
+  const MAX_OBSTACLES = 8;
+  const obstaclePool = Array.from({ length: MAX_OBSTACLES }, () => ({
+    active: false, x: 0, w: 30, baseGapY: 135, gapY: 135, gapH: 80,
+    variant: 'pillar', phase: 0, amp: 0, passed: false, shattered: false
+  }));
+
+  const MAX_COLLECTIBLES = 48;
+  const collectiblePool = Array.from({ length: MAX_COLLECTIBLES }, () => ({
+    active: false, x: 0, y: 0, kind: 'feather', pType: '', r: 6, phase: 0
+  }));
+
+  const MAX_PROJECTILES = 12;
+  const projectilePool = Array.from({ length: MAX_PROJECTILES }, () => ({
+    active: false, x: 0, y: 0, vx: 230, vy: 0, kind: 'fire'
+  }));
+
+  function clearPools() {
+    particlePool.forEach(p => { p.active = false; });
+    popupPool.forEach(p => { p.active = false; });
+    obstaclePool.forEach(o => { o.active = false; });
+    collectiblePool.forEach(c => { c.active = false; });
+    projectilePool.forEach(f => { f.active = false; });
+  }
+
+  // --------------------------------------------------------------------------
+  // 7. GAME STATE, BIRD, COMPANION, SPEECH BUBBLES & AMBIENT WORLD
+  // --------------------------------------------------------------------------
+  const STATE = { TITLE: 0, READY: 1, PLAYING: 2, PAUSED: 3, DYING: 4, GAMEOVER: 5 };
+  let gameState = STATE.TITLE;
+  let selectedMode = 'endless';
+  let activeBiomeIdx = Math.max(0, Math.min(BIOMES.length - 1, saveData.selectedBiome || 0));
+  let prevBiomeIdx = activeBiomeIdx;
+  let biomeFade = 0;
+
+  let score = 0;
+  let runFeathers = 0;
+  let streak = 1;
+  let maxStreak = 1;
+  let closeCallCount = 0;
+  let waterSkimCD = 0;
+  let autoRevived = false;
+  let duckBounced = false;
+  let dragonFireTimer = 11;
+  let lastGapY = Math.floor(AIR_H * 0.48);
+
+  let globalTime = 0;
+  let scrollX = 0;
+  let hitstop = 0;
+  let shakeMag = 0;
+  let flashAlpha = 0;
+  let flashCol = '#ffffff';
+  let lightningAlpha = 0;
+  let laserTimer = 0;
+  let quackRing = { active: false, x: 0, y: 0, r: 0 };
+  let birdSpeech = { text: '', timer: 0 };
+
+  const FUNNY_QUIPS = ['NYOOM!', 'EZ CLAP!', 'TOO CLOSE!', 'SHEESH!', 'BONK!', 'SO FANCY!', 'VIBE CHECK!', 'WHOOSH!'];
+
+  function sayQuip(text, dur = 1.05) {
+    birdSpeech.text = text;
+    birdSpeech.timer = dur;
+  }
+
+  const clouds = Array.from({ length: 8 }, (_, i) => ({
+    x: (i / 8) * 1.25, y: 18 + ((i * 29) % 64), w: 34 + (i % 3) * 14, speed: 5 + (i % 3) * 3
+  }));
+  const weatherMotes = Array.from({ length: 28 }, (_, i) => ({
+    x: Math.random(), y: Math.random() * AIR_H, phase: i * 0.7,
+    speedX: 16 + (i % 4) * 7, speedY: 10 + (i % 3) * 6
+  }));
+  const fgBushes = Array.from({ length: 6 }, (_, i) => ({
+    x: i * 120 + (i % 2) * 25, w: 28 + (i % 3) * 10, h: 16 + (i % 2) * 8
+  }));
+  const bgFlock = Array.from({ length: 5 }, (_, i) => ({
+    x: (i / 5) * 1.1, y: 24 + (i % 3) * 18, speed: 12 + (i % 3) * 4, phase: i * 1.3
+  }));
+
+  const bird = {
+    x: 105, y: 130, vy: 0, radius: 6.3,
+    scaleX: 1, scaleY: 1, scaleVx: 0, scaleVy: 0, angle: 0, spinBoost: 0,
+    mood: 'normal', moodTimer: 0, idleChirpTimer: 2.6,
+    wingTimer: 0, blinkTimer: 2.5, isBlinking: false,
+    skillCD: 0, dashTimer: 0, phaseTimer: 0, hoverTimer: 0,
+    afterimages: [],
+    powerups: { magnet: 0, shield: 0, slowmo: 0, doubleScore: 0 }
+  };
+
+  const petPos = { x: 80, y: 130, hopY: 0, hopVy: 0, spin: 0 };
+
+  function getEquippedBird() { return BIRDS.find(b => b.id === saveData.equippedBird) || BIRDS[0]; }
+  function getEquippedHat() { return HATS.find(h => h.id === saveData.equippedHat) || HATS[0]; }
+  function getEquippedPet() { return PETS.find(p => p.id === saveData.equippedPet) || PETS[0]; }
+  function getEquippedTrail() { return TRAILS.find(t => t.id === saveData.equippedTrail) || TRAILS[0]; }
+
+  function getUpgradeValue(id) {
+    const def = UPGRADES.find(u => u.id === id);
+    const lvl = saveData.upgrades[id] || 1;
+    return def.baseVal + (lvl - 1) * def.step;
+  }
+
+  function getPowerupDuration(type) {
+    if (type === 'doubleScore') return 8.0;
+    if (type === 'slowmo') return 4.5;
+    let dur = getUpgradeValue(type);
+    const spId = getEquippedBird().id;
+    if (type === 'shield' && spId === 'puffin') dur += 2.5;
+    if (type === 'shield' && spId === 'penguin') dur *= 1.3;
+    return dur;
+  }
+
+  function getSkillCooldown() {
+    const sp = getEquippedBird();
+    return Math.max(2.2, sp.skillCD * (getUpgradeValue('skill') / 100));
+  }
+
+  function getPhysics() {
+    let gravity = 550, jump = -192, speed = 102;
+    if (selectedMode === 'gale') { speed = 136; gravity = 610; jump = -204; }
+    else if (selectedMode === 'lowg') { gravity = 310; jump = -142; speed = 94; }
+    const sp = getEquippedBird();
+    if (sp.id === 'hummingbird') { gravity *= 0.9; jump *= 0.92; }
+    else if (sp.id === 'crane') { gravity *= 0.86; jump *= 0.91; }
+    if (getEquippedPet().id === 'frost') speed *= 0.92;
+    return { gravity, jump, speed: speed + Math.min(46, score * 1.0) };
+  }
+
+  function setBirdMood(mood, dur = 0.6) {
+    if (gameState === STATE.DYING) return;
+    bird.mood = mood;
+    bird.moodTimer = Math.max(bird.moodTimer, dur);
+  }
+
+  function celebratePet() {
+    if (getEquippedPet().id === 'none') return;
+    petPos.hopVy = -95;
+    petPos.spin = 6.28;
+    spawnParticle(petPos.x, petPos.y - 8, (Math.random() - 0.5) * 14, -24, 2, '#f472b6', 0.75, 'heart');
+  }
+
+  function spawnConfetti(count = 28) {
+    const cols = ['#fde047', '#38bdf8', '#f472b6', '#4ade80', '#fb923c', '#c084fc'];
+    for (let i = 0; i < count; i++) {
+      spawnParticle(
+        Math.random() * LOGICAL_W, -6 - Math.random() * 40,
+        (Math.random() - 0.5) * 45, 45 + Math.random() * 55,
+        3, cols[i % cols.length], 2.2 + Math.random(), 'confetti'
+      );
+    }
+  }
+
+  function drawSkillButtonIcon() {
+    const c = document.getElementById('skillIconCanvas');
+    if (!c) return;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, 16, 16);
+    const sp = getEquippedBird();
+    const ic = SKILL_ICONS[sp.skillIcon] || SKILL_ICONS.dash;
+    g.drawImage(ic, 0, 0);
+  }
+
+  // --------------------------------------------------------------------------
+  // 8. FLIGHT MECHANICS, 18 ACTIVE SKILLS & ON-PATH OBSTACLES/LOOT
+  // --------------------------------------------------------------------------
+  function resetRun(toReady = true) {
+    score = 0; runFeathers = 0; streak = 1; maxStreak = 1; closeCallCount = 0;
+    waterSkimCD = 0; hitstop = 0; shakeMag = 0; flashAlpha = 0; laserTimer = 0;
+    quackRing.active = false;
+    autoRevived = false; duckBounced = false; dragonFireTimer = 11;
+    lastGapY = Math.floor(AIR_H * 0.48);
+    activeBiomeIdx = Math.max(0, Math.min(BIOMES.length - 1, saveData.selectedBiome || 0));
+    prevBiomeIdx = activeBiomeIdx;
+    biomeFade = 0;
+    clearPools();
+
+    const sp = getEquippedBird();
+    bird.x = Math.min(Math.floor(LOGICAL_W * 0.25), 120);
+    bird.y = Math.floor(AIR_H * 0.46);
+    bird.radius = sp.id === 'pigeon' ? 5.2 : 6.3;
+    bird.vy = 0;
+    bird.scaleX = 1; bird.scaleY = 1; bird.scaleVx = 0; bird.scaleVy = 0; bird.angle = 0; bird.spinBoost = 0;
+    bird.mood = 'normal'; bird.moodTimer = 0;
+    bird.skillCD = 0; bird.dashTimer = 0; bird.phaseTimer = 0; bird.hoverTimer = 0;
+    bird.afterimages = [];
+    bird.powerups = { magnet: 0, shield: 0, slowmo: 0, doubleScore: 0 };
+    petPos.x = bird.x - 22; petPos.y = bird.y; petPos.hopY = 0; petPos.hopVy = 0; petPos.spin = 0;
+
+    if (sp.id === 'owl' && toReady) bird.powerups.shield = getPowerupDuration('shield');
+    if (sp.id === 'pigeon' && toReady) bird.powerups.magnet = getPowerupDuration('magnet');
+
+    if (toReady) {
+      gameState = STATE.READY;
+      showReadyUI();
+    }
+  }
+
+  function beginFlight() {
+    if (gameState !== STATE.READY) return;
+    gameState = STATE.PLAYING;
+    document.getElementById('readyPrompt').classList.add('hidden');
+    document.getElementById('readyPrompt').classList.remove('flex');
+    document.getElementById('btnPause').classList.remove('hidden');
+    document.getElementById('btnPause').classList.add('flex');
+    document.getElementById('skillHudContainer').classList.remove('hidden');
+    document.getElementById('skillBtnName').textContent = getEquippedBird().skillName;
+    drawSkillButtonIcon();
+
+    const startX = LOGICAL_W + 48;
+    for (let i = 0; i < 4; i++) spawnObstacle(startX + i * getObSpacing());
+    flapWing();
+  }
+
+  function flapWing() {
+    if (gameState === STATE.READY) { beginFlight(); return; }
+    if (gameState !== STATE.PLAYING) return;
+    bird.vy = getPhysics().jump;
+    bird.wingTimer = 0.25;
+    bird.scaleX = 1.24; bird.scaleY = 0.78;
+    bird.scaleVx = -4.2; bird.scaleVy = 5.0;
+    if (getEquippedBird().id === 'duck' && Math.random() < 0.28) audio.quack();
+    else audio.flap();
+    spawnTrailBurst(2);
+    spawnParticle(bird.x - 2, bird.y + 8, -22, 18, 4, 'rgba(255,255,255,0.65)', 0.28, 'puff');
+    spawnParticle(bird.x - 6, bird.y + 2, -16 - Math.random() * 12, 14, 2, getEquippedBird().pal.L, 0.85, 'drift');
+  }
+
+  function triggerActiveSkill() {
+    if (gameState !== STATE.PLAYING || bird.skillCD > 0) return;
+    const sp = getEquippedBird();
+    bird.skillCD = getSkillCooldown();
+    setBirdMood('focused', 0.85);
+    bird.scaleX = 1.3; bird.scaleY = 0.76;
+    advanceMissions('skill', 1, false);
+    shakeMag = 3.5;
+
+    switch (sp.id) {
+      case 'eagle':
+        audio.skill();
+        bird.dashTimer = 0.36; bird.vy = 0;
+        addPopup(bird.x + 10, bird.y - 14, 'GUST DASH!', '#fde047');
+        sayQuip('NYOOM!');
+        break;
+      case 'duck':
+        audio.quack();
+        quackRing = { active: true, x: bird.x + 10, y: bird.y, r: 8 };
+        obstaclePool.forEach(ob => { if (ob.active && !ob.shattered && ob.x > bird.x - 10 && ob.x < bird.x + 190) shatterObstacle(ob, 2); });
+        addPopup(bird.x + 10, bird.y - 14, 'QUACK WAVE!', '#fde047');
+        sayQuip('QUACK!!');
+        break;
+      case 'falcon':
+        audio.skill();
+        bird.dashTimer = 0.3;
+        obstaclePool.forEach(ob => { if (ob.active && !ob.shattered && ob.x > bird.x - 10 && ob.x < bird.x + 165) shatterObstacle(ob, 2); });
+        addPopup(bird.x + 10, bird.y - 14, 'MACH SURGE!', '#38bdf8');
+        break;
+      case 'penguin':
+        audio.skill();
+        bird.dashTimer = 0.38; bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 2.2);
+        addPopup(bird.x + 10, bird.y - 14, 'BELLY SLIDE!', '#7dd3fc');
+        sayQuip('WEEE!');
+        break;
+      case 'kingfisher':
+        audio.skill();
+        bird.powerups.shield = Math.max(bird.powerups.shield, getPowerupDuration('shield'));
+        addPopup(bird.x + 10, bird.y - 14, 'HYDRO SHIELD!', '#7dd3fc');
+        break;
+      case 'flamingo':
+        audio.powerup();
+        bird.powerups.doubleScore = Math.max(bird.powerups.doubleScore, 6.5);
+        for (let i = 1; i <= 5; i++) {
+          spawnCollectible(bird.x + i * 24, Math.max(38, Math.min(AIR_H - 38, bird.y + Math.sin(i * 1.2) * 14)), 'feather', '', 6);
+        }
+        spawnConfetti(18);
+        addPopup(bird.x + 10, bird.y - 14, 'DISCO FEVER!', '#f472b6');
+        sayQuip('GROOVY!');
+        break;
+      case 'owl':
+        audio.skill();
+        bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 3.2);
+        flashCol = '#bae6fd'; flashAlpha = 0.35;
+        addPopup(bird.x + 10, bird.y - 14, 'FROST NOVA!', '#e0f2fe');
+        break;
+      case 'pirate':
+        audio.cannon();
+        spawnProjectile(bird.x + 12, bird.y - 10, 260, -25, 'cannon');
+        spawnProjectile(bird.x + 14, bird.y, 280, 0, 'cannon');
+        spawnProjectile(bird.x + 12, bird.y + 10, 260, 25, 'cannon');
+        addPopup(bird.x + 10, bird.y - 14, 'CANNON FIRE!', '#fb923c');
+        sayQuip('ARRR!');
+        break;
+      case 'macaw':
+        audio.skill();
+        bird.powerups.magnet = Math.max(bird.powerups.magnet, 5.0);
+        for (let i = 1; i <= 5; i++) {
+          spawnCollectible(bird.x + i * 22, Math.max(36, Math.min(AIR_H - 36, bird.y + Math.sin(i) * 16)), 'feather', '', 6);
+        }
+        addPopup(bird.x + 10, bird.y - 14, 'COIN STORM!', '#fde047');
+        break;
+      case 'hummingbird':
+        audio.skill();
+        bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 3.0);
+        bird.hoverTimer = 2.0; bird.vy = 0;
+        addPopup(bird.x + 10, bird.y - 14, 'CHRONO HOVER!', '#34d399');
+        break;
+      case 'cyber':
+        audio.laser();
+        laserTimer = 0.42;
+        flashCol = '#22d3ee'; flashAlpha = 0.3;
+        obstaclePool.forEach(ob => { if (ob.active && !ob.shattered && ob.x > bird.x - 5 && ob.x < LOGICAL_W) shatterObstacle(ob, 2); });
+        addPopup(bird.x + 10, bird.y - 14, 'ORBITAL LASER!', '#22d3ee');
+        sayQuip('BEEP BOOP!');
+        break;
+      case 'raven':
+        audio.skill();
+        bird.phaseTimer = 2.4;
+        addPopup(bird.x + 10, bird.y - 14, 'SHADOW PHASE!', '#c084fc');
+        break;
+      case 'toucan':
+        audio.skill();
+        bird.vy = -175;
+        bird.powerups.shield = Math.max(bird.powerups.shield, 4.5);
+        addPopup(bird.x + 10, bird.y - 14, 'CANOPY BOUNCE!', '#4ade80');
+        break;
+      case 'puffin':
+        audio.skill();
+        bird.powerups.shield = Math.max(bird.powerups.shield, getPowerupDuration('shield') + 2);
+        bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 2.0);
+        addPopup(bird.x + 10, bird.y - 14, 'ICE BARRIER!', '#bae6fd');
+        break;
+      case 'pigeon':
+        audio.skill();
+        bird.phaseTimer = 2.2;
+        bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 2.5);
+        for (let i = 1; i <= 6; i++) {
+          spawnCollectible(bird.x + i * 20, Math.max(38, Math.min(AIR_H - 38, bird.y)), 'feather', '', 6);
+        }
+        addPopup(bird.x + 10, bird.y - 14, 'BREAD NUKE!', '#c084fc');
+        sayQuip('COO COO!');
+        break;
+      case 'phoenix':
+        audio.skill();
+        flashCol = '#fb923c'; flashAlpha = 0.42;
+        obstaclePool.forEach(ob => { if (ob.active && !ob.shattered && ob.x > bird.x - 10 && ob.x < LOGICAL_W) shatterObstacle(ob, 2); });
+        addPopup(bird.x + 10, bird.y - 14, 'SOLAR FLARE!', '#fde047');
+        break;
+      case 'crane':
+        audio.skill();
+        bird.powerups.slowmo = Math.max(bird.powerups.slowmo, 3.0);
+        for (let i = 1; i <= 4; i++) {
+          spawnCollectible(bird.x + i * 24, Math.max(36, Math.min(AIR_H - 36, bird.y - 10 + i * 5)), 'feather', '', 6);
+        }
+        addPopup(bird.x + 10, bird.y - 14, 'PETAL DRIFT!', '#fbcfe8');
+        break;
+      case 'simurgh':
+        audio.skill();
+        bird.dashTimer = 0.42; bird.powerups.magnet = Math.max(bird.powerups.magnet, 4.5);
+        score += 2; updateScoreHUD();
+        flashCol = '#fde047'; flashAlpha = 0.35;
+        obstaclePool.forEach(ob => { if (ob.active && !ob.shattered && ob.x > bird.x - 10 && ob.x < LOGICAL_W) shatterObstacle(ob, 2); });
+        addPopup(bird.x + 10, bird.y - 14, 'CELESTIAL DIVE!', '#fde047');
+        break;
+    }
+
+    for (let i = 0; i < 10; i++) {
+      spawnParticle(bird.x, bird.y, (Math.random() - 0.5) * 110, (Math.random() - 0.5) * 110, 3, sp.pal.C, 0.45, 'feather');
+    }
+  }
+
+  function getObSpacing() { return selectedMode === 'gale' ? 148 : 134; }
+
+  // SMART ON-PATH SPAWNER: Coins & Power-Ups ALWAYS spawn directly along the safe flight path!
+  function spawnObstacle(xPos) {
+    let ob = null;
+    for (let i = 0; i < MAX_OBSTACLES; i++) {
+      if (!obstaclePool[i].active) { ob = obstaclePool[i]; break; }
+    }
+    if (!ob) return;
+
+    const diff = Math.min(1, score / 45);
+    const toucanBonus = getEquippedBird().id === 'toucan' ? 8 : 0;
+    const gapH = Math.round(88 - 18 * diff + toucanBonus);
+    const margin = 34;
+    const minC = margin + Math.floor(gapH / 2);
+    const maxC = AIR_H - margin - Math.floor(gapH / 2);
+
+    // Smooth reachable gapY relative to previous gap
+    const low = Math.max(minC, lastGapY - 72);
+    const high = Math.min(maxC, lastGapY + 72);
+    const gapY = low + Math.floor(Math.random() * Math.max(12, high - low));
+
+    const prevY = lastGapY;
+    lastGapY = gapY;
+
+    let variant = 'pillar';
+    const r = Math.random();
+    if (score >= 3 && r < 0.28) variant = 'bobbing';
+    else if (score >= 5 && r < 0.5) variant = 'crystal';
+
+    ob.active = true; ob.x = xPos; ob.w = 30; ob.baseGapY = gapY; ob.gapY = gapY;
+    ob.gapH = gapH; ob.variant = variant; ob.phase = Math.random() * 6.28;
+    ob.amp = variant === 'bobbing' ? 14 + Math.floor(Math.random() * 12) : 0;
+    ob.passed = false; ob.shattered = false;
+
+    const spacing = getObSpacing();
+    const gapCenterX = xPos + Math.floor(ob.w * 0.5);
+    const pathMidX = xPos - Math.floor(spacing * 0.48);
+    const pathMidY = Math.max(42, Math.min(AIR_H - 42, Math.round((prevY + gapY) * 0.5)));
+
+    // 1. Place Power-Up (Ability) RIGHT IN THE PATH (either dead-center of the gap OR smoothly on the flight path before the gap!)
+    if (Math.random() < 0.34) {
+      const types = ['magnet', 'shield', 'slowmo', 'doubleScore'];
+      const chosen = types[Math.floor(Math.random() * types.length)];
+      if (Math.random() < 0.55) {
+        // Directly inside the safe center of the obstacle gap
+        spawnCollectible(gapCenterX, gapY, 'powerup', chosen, 9);
+      } else {
+        // Directly on the flight curve between previous gap and this gap
+        spawnCollectible(pathMidX, pathMidY, 'powerup', chosen, 9);
+      }
+      // Also add 2 guide coins right along the curve so the path feels rewarding!
+      spawnCollectible(gapCenterX - 26, Math.round(gapY * 0.7 + prevY * 0.3), 'feather', '', 6);
+      spawnCollectible(gapCenterX + 26, gapY, 'feather', '', 6);
+    } else {
+      // 2. Place Coins along the EXACT flight path leading into & through the gap!
+      if (Math.random() < 0.2) {
+        // Rare shiny MEGA COIN (+5) right in the center of the gap!
+        spawnCollectible(gapCenterX, gapY, 'megacoin', '', 8);
+        spawnCollectible(pathMidX, pathMidY, 'feather', '', 6);
+      } else {
+        // Smooth 3-coin ribbon right along the flight line into the gap
+        for (let i = -1; i <= 1; i++) {
+          const t = (i + 1) / 2; // 0, 0.5, 1
+          const cx = Math.round(pathMidX + i * 20);
+          const cy = Math.max(38, Math.min(AIR_H - 38, Math.round(prevY * (1 - t) + gapY * t - (i === 0 ? 5 : 0))));
+          spawnCollectible(cx, cy, 'feather', '', 6);
+        }
+        // Plus 1 coin right inside the gap center!
+        spawnCollectible(gapCenterX, gapY, 'feather', '', 6);
+      }
+    }
+  }
+
+  function spawnCollectible(x, y, kind, pType, r) {
+    for (let i = 0; i < MAX_COLLECTIBLES; i++) {
+      const c = collectiblePool[i];
+      if (!c.active) {
+        c.active = true; c.x = x; c.y = y; c.kind = kind; c.pType = pType; c.r = r; c.phase = Math.random() * 6;
+        return;
+      }
+    }
+  }
+
+  function spawnProjectile(x, y, vx = 240, vy = 0, kind = 'fire') {
+    for (let i = 0; i < MAX_PROJECTILES; i++) {
+      const pr = projectilePool[i];
+      if (!pr.active) { pr.active = true; pr.x = x; pr.y = y; pr.vx = vx; pr.vy = vy; pr.kind = kind; return; }
+    }
+  }
+
+  function spawnTrailBurst(count) {
+    const tr = getEquippedTrail();
+    for (let i = 0; i < count; i++) {
+      spawnParticle(
+        bird.x - 8, bird.y + (Math.random() - 0.5) * 6,
+        -34 - Math.random() * 24, 6 + (Math.random() - 0.5) * 22,
+        2, tr.colors[i % tr.colors.length], 0.55, 'feather'
+      );
+    }
+  }
+
+  function spawnSplash(x, y, count = 6) {
+    for (let i = 0; i < count; i++) {
+      spawnParticle(x + (Math.random() - 0.5) * 10, y, -20 + (Math.random() - 0.5) * 48, -42 - Math.random() * 44, 2, i % 2 === 0 ? '#e0f2fe' : '#7dd3fc', 0.45, 'drop');
+    }
+  }
+
+  function getScoreMultiplier() { return bird.powerups.doubleScore > 0 ? 2 : 1; }
+
+  function shatterObstacle(ob, bonus = 2) {
+    if (ob.shattered) return;
+    ob.shattered = true;
+    audio.shatter();
+    shakeMag = 4;
+    const pts = Math.round(bonus * getScoreMultiplier());
+    score += pts;
+    updateScoreHUD();
+    addPopup(ob.x + 14, ob.gapY - 12, `SMASH +${pts}`, '#bae6fd');
+    for (let i = 0; i < 12; i++) {
+      spawnParticle(ob.x + 15, ob.gapY + (Math.random() - 0.5) * 60, (Math.random() - 0.2) * 130, (Math.random() - 0.5) * 130, 3, ob.variant === 'crystal' ? '#bae6fd' : BIOMES[activeBiomeIdx].pillarLight, 0.55, 'drop');
+    }
+  }
+
+  function handleHit(ob = null) {
+    if (bird.phaseTimer > 0) return;
+    if (bird.dashTimer > 0) { if (ob) shatterObstacle(ob, 2); return; }
+    if (bird.powerups.shield > 0) {
+      bird.powerups.shield = 0;
+      if (ob) shatterObstacle(ob, 2);
+      flashCol = '#bae6fd'; flashAlpha = 0.42; shakeMag = 5;
+      bird.vy = -135;
+      addPopup(bird.x, bird.y - 14, 'SHIELD!', '#7dd3fc');
+      sayQuip('SAVED!');
+      return;
+    }
+    const sp = getEquippedBird();
+    if ((sp.id === 'phoenix' || sp.id === 'simurgh') && !autoRevived) {
+      autoRevived = true;
+      if (ob) shatterObstacle(ob, 3);
+      bird.phaseTimer = 2.2;
+      bird.vy = -165;
+      flashCol = '#fb923c'; flashAlpha = 0.5; shakeMag = 6;
+      audio.powerup();
+      addPopup(bird.x, bird.y - 16, 'REVIVE!', '#fde047');
+      sayQuip('IM BACK!');
+      return;
+    }
+
+    gameState = STATE.DYING;
+    hitstop = 0.06; shakeMag = 6; flashCol = '#fca5a5'; flashAlpha = 0.45;
+    bird.vy = -140;
+    audio.crash();
+    sayQuip('BONK!', 0.9);
+    spawnTrailBurst(12);
+  }
+
+  function finalizeGameOver() {
+    gameState = STATE.GAMEOVER;
+    document.getElementById('btnPause').classList.add('hidden');
+    document.getElementById('btnPause').classList.remove('flex');
+    document.getElementById('skillHudContainer').classList.add('hidden');
+    document.getElementById('hudPowerupBars').classList.add('hidden');
+
+    const modeMult = selectedMode === 'gale' ? 1.5 : 1.0;
+    const upgMult = getUpgradeValue('value') / 100;
+    const petMult = getEquippedPet().id === 'chick' ? 1.1 : 1.0;
+    const birdMult = getEquippedBird().id === 'pirate' ? 1.6 : 1.0;
+    const earned = Math.round(runFeathers * modeMult * upgMult * petMult * birdMult);
+    saveData.feathers += earned;
+
+    const prevBest = saveData.bestScores[selectedMode] || 0;
+    const isNewBest = score > prevBest;
+    if (isNewBest) {
+      saveData.bestScores[selectedMode] = score;
+      spawnConfetti(32);
+    }
+
+    advanceMissions('score', score, true);
+    advanceMissions('feathers', earned, false);
+    advanceMissions('closecall', closeCallCount, false);
+    persistSave();
+    updateTopHUD();
+
+    document.getElementById('goNewBestBadge').classList.toggle('hidden', !isNewBest);
+    document.getElementById('goSpeciesSubtitle').textContent = `${getEquippedBird().name} • ${BIOMES[activeBiomeIdx].name}`;
+    document.getElementById('goScore').textContent = score;
+    document.getElementById('goBest').textContent = saveData.bestScores[selectedMode];
+    document.getElementById('goFeathers').textContent = `+${earned}`;
+    document.getElementById('goCloseCalls').textContent = closeCallCount;
+    document.getElementById('goMaxStreak').textContent = `x${maxStreak}`;
+    document.getElementById('gameOverModal').classList.remove('hidden');
+  }
+
+  function circleRectHit(cx, cy, cr, rx, ry, rw, rh) {
+    const clX = Math.max(rx, Math.min(cx, rx + rw));
+    const clY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - clX, dy = cy - clY;
+    return (dx * dx + dy * dy) < (cr * cr);
+  }
+
+  function updateParticlesAndPopups(dt) {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particlePool[i];
+      if (!p.active) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === 'drop') p.vy += 180 * dt;
+      else if (p.kind === 'drift') p.x += Math.sin(globalTime * 8 + i) * 18 * dt;
+      else if (p.kind === 'confetti') p.x += Math.sin(globalTime * 6 + i) * 28 * dt;
+      else if (p.kind === 'puff' || p.kind === 'ripple') p.size += 24 * dt;
+      p.life -= dt;
+      if (p.life <= 0) p.active = false;
+    }
+    for (let i = 0; i < MAX_POPUPS; i++) {
+      const pop = popupPool[i];
+      if (!pop.active) continue;
+      pop.y -= 24 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) pop.active = false;
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 9. UPDATE LOOP
+  // --------------------------------------------------------------------------
+  function update(rawDt) {
+    if (hitstop > 0) { hitstop -= rawDt; return; }
+
+    const timeScale = (gameState === STATE.PLAYING && bird.powerups.slowmo > 0) ? 0.48 : 1.0;
+    const dt = rawDt * timeScale;
+    globalTime += dt;
+
+    shakeMag = Math.max(0, shakeMag - rawDt * 18);
+    flashAlpha = Math.max(0, flashAlpha - rawDt * 2.2);
+    lightningAlpha = Math.max(0, lightningAlpha - rawDt * 3.5);
+    biomeFade = Math.max(0, biomeFade - rawDt * 1.4);
+    waterSkimCD = Math.max(0, waterSkimCD - rawDt);
+    laserTimer = Math.max(0, laserTimer - rawDt);
+    if (birdSpeech.timer > 0) birdSpeech.timer = Math.max(0, birdSpeech.timer - rawDt);
+    if (bird.spinBoost > 0) bird.spinBoost = Math.max(0, bird.spinBoost - rawDt * 14);
+
+    if (quackRing.active) {
+      quackRing.r += 260 * rawDt;
+      if (quackRing.r > 180) quackRing.active = false;
+    }
+
+    if (activeBiomeIdx === 6 && Math.random() < rawDt * 0.25) lightningAlpha = 0.55;
+
+    bird.blinkTimer -= rawDt;
+    if (bird.blinkTimer <= 0) {
+      bird.isBlinking = !bird.isBlinking;
+      bird.blinkTimer = bird.isBlinking ? 0.12 : (2.2 + Math.random() * 2.5);
+    }
+
+    // Spring-damper squash & stretch
+    bird.scaleVx += (1 - bird.scaleX) * 195 * rawDt;
+    bird.scaleVy += (1 - bird.scaleY) * 195 * rawDt;
+    const damp = Math.exp(-11.5 * rawDt);
+    bird.scaleVx *= damp; bird.scaleVy *= damp;
+    bird.scaleX = Math.max(0.7, Math.min(1.38, bird.scaleX + bird.scaleVx * rawDt));
+    bird.scaleY = Math.max(0.7, Math.min(1.38, bird.scaleY + bird.scaleVy * rawDt));
+
+    if (bird.moodTimer > 0) {
+      bird.moodTimer -= rawDt;
+      if (bird.moodTimer <= 0) bird.mood = 'normal';
+    }
+
+    // Distant flock & clouds & weather & foreground
+    bgFlock.forEach(f => {
+      f.phase += dt * 7;
+      f.x -= (f.speed * dt) / LOGICAL_W;
+      if (f.x < -0.1) { f.x = 1.1; f.y = 22 + Math.random() * 58; }
+    });
+
+    const dashBoost = bird.dashTimer > 0 ? 2.4 : 1.0;
+    const baseScroll = gameState === STATE.PLAYING ? getPhysics().speed * dashBoost : 36;
+    if (gameState !== STATE.PAUSED && gameState !== STATE.GAMEOVER) scrollX += baseScroll * dt;
+
+    clouds.forEach(c => {
+      c.x -= (c.speed * dt) / LOGICAL_W;
+      if (c.x < -0.2) c.x = 1.15;
+    });
+
+    weatherMotes.forEach(m => {
+      m.phase += dt * 2.5;
+      m.x -= (m.speedX * dt) / LOGICAL_W;
+      m.y += m.speedY * dt + Math.sin(m.phase) * 4 * dt;
+      if (m.x < -0.05) m.x = 1.05;
+      if (m.y > AIR_H) m.y = -4;
+      if (m.y < -6) m.y = AIR_H - 2;
+    });
+
+    fgBushes.forEach(fb => {
+      fb.x -= baseScroll * 1.45 * dt;
+      if (fb.x + fb.w < -10) fb.x = LOGICAL_W + 40 + Math.random() * 80;
+    });
+
+    // Companion smooth spring follow + celebratory hop
+    petPos.x += ((bird.x - 22) - petPos.x) * Math.min(1, rawDt * 8);
+    petPos.y += ((bird.y + Math.sin(globalTime * 5) * 4) - petPos.y) * Math.min(1, rawDt * 7);
+    if (petPos.hopY < 0 || petPos.hopVy < 0) {
+      petPos.hopVy += 320 * rawDt;
+      petPos.hopY += petPos.hopVy * rawDt;
+      if (petPos.hopY > 0) { petPos.hopY = 0; petPos.hopVy = 0; }
+    }
+    if (petPos.spin > 0) petPos.spin = Math.max(0, petPos.spin - rawDt * 14);
+
+    if (gameState === STATE.TITLE || gameState === STATE.READY) {
+      const baseX = gameState === STATE.TITLE ? Math.floor(LOGICAL_W * 0.5) : Math.min(Math.floor(LOGICAL_W * 0.25), 120);
+      const baseH = gameState === STATE.TITLE ? 86 : Math.floor(AIR_H * 0.46);
+      bird.x = baseX + Math.sin(globalTime * 2.2) * 5;
+      bird.y = baseH + Math.sin(globalTime * 4.4) * 5;
+      bird.angle += (Math.cos(globalTime * 4.4) * 0.08 - bird.angle) * Math.min(1, rawDt * 8);
+      bird.idleChirpTimer -= rawDt;
+      if (bird.idleChirpTimer <= 0) {
+        bird.idleChirpTimer = 3.0 + Math.random() * 2.5;
+        setBirdMood('happy', 0.65);
+        bird.scaleX = 1.14; bird.scaleY = 0.88;
+        spawnParticle(bird.x + 12, bird.y - 10, 10, -22, 2, Math.random() < 0.5 ? '#f472b6' : '#fef08a', 0.85, Math.random() < 0.5 ? 'heart' : 'note');
+      }
+      updateParticlesAndPopups(dt);
+      return;
+    }
+
+    if (gameState === STATE.PAUSED || gameState === STATE.GAMEOVER) return;
+
+    if (gameState === STATE.DYING) {
+      bird.vy += 620 * rawDt;
+      bird.y += bird.vy * rawDt;
+      bird.angle += (0.85 - bird.angle) * Math.min(1, rawDt * 8);
+      updateParticlesAndPopups(rawDt);
+      if (bird.y + bird.radius >= AIR_H) {
+        bird.y = AIR_H - bird.radius;
+        spawnSplash(bird.x, AIR_H, 12);
+        finalizeGameOver();
+      }
+      return;
+    }
+
+    // PLAYING
+    const phys = getPhysics();
+    const sp = getEquippedBird();
+    const pet = getEquippedPet();
+    const effR = bird.radius;
+
+    bird.skillCD = Math.max(0, bird.skillCD - rawDt);
+    bird.dashTimer = Math.max(0, bird.dashTimer - rawDt);
+    bird.phaseTimer = Math.max(0, bird.phaseTimer - rawDt);
+    bird.hoverTimer = Math.max(0, bird.hoverTimer - rawDt);
+    updateSkillHUD();
+
+    for (const k of Object.keys(bird.powerups)) {
+      if (bird.powerups[k] > 0) bird.powerups[k] = Math.max(0, bird.powerups[k] - rawDt);
+    }
+    renderPowerupBarsHUD();
+
+    if (bird.dashTimer > 0) {
+      bird.afterimages.push({ x: bird.x, y: bird.y, life: 0.16 });
+      bird.vy = 0;
+    } else if (bird.hoverTimer > 0) {
+      bird.vy *= 0.85;
+      bird.y += bird.vy * dt;
+    } else {
+      bird.vy += phys.gravity * dt;
+      bird.vy = Math.min(bird.vy, 280);
+      bird.y += bird.vy * dt;
+    }
+
+    for (let i = bird.afterimages.length - 1; i >= 0; i--) {
+      bird.afterimages[i].x -= baseScroll * dt;
+      bird.afterimages[i].life -= rawDt;
+      if (bird.afterimages[i].life <= 0) bird.afterimages.splice(i, 1);
+    }
+
+    bird.wingTimer = Math.max(0, bird.wingTimer - rawDt);
+    const targetAngle = bird.dashTimer > 0 ? 0 : Math.max(-0.42, Math.min(0.62, bird.vy * 0.0024));
+    bird.angle += (targetAngle - bird.angle) * Math.min(1, rawDt * 12);
+
+    if (bird.y - effR < 0) { bird.y = effR; bird.vy = 0; }
+
+    // Water skim splash + surprised face + Kingfisher bonus
+    if (AIR_H - (bird.y + effR) < 16 && AIR_H - (bird.y + effR) > 0) {
+      if (bird.mood === 'normal') setBirdMood('surprised', 0.35);
+      if (Math.random() < dt * 16) {
+        spawnSplash(bird.x - 4, AIR_H, 2);
+        spawnParticle(bird.x - 4, AIR_H + 1, -baseScroll * 0.5, 0, 5, 'rgba(224,242,254,0.75)', 0.35, 'ripple');
+      }
+      if (sp.id === 'kingfisher' && waterSkimCD <= 0) {
+        waterSkimCD = 2.4;
+        const pts = Math.round(2 * getScoreMultiplier());
+        score += pts; updateScoreHUD();
+        audio.closeCall();
+        addPopup(bird.x, bird.y - 12, `SKIM +${pts}`, '#7dd3fc');
+      }
+    }
+
+    // Water collision (Rubber Duck gets 1 free hilarious bounce!)
+    if (bird.y + effR >= AIR_H) {
+      bird.y = AIR_H - effR;
+      spawnSplash(bird.x, AIR_H, 12);
+      if (sp.id === 'duck' && !duckBounced) {
+        duckBounced = true;
+        bird.vy = -215;
+        bird.scaleX = 1.35; bird.scaleY = 0.7;
+        audio.quack();
+        addPopup(bird.x, bird.y - 14, 'BOING!', '#fde047');
+        sayQuip('QUACK BOUNCE!');
+      } else {
+        handleHit(null);
+        return;
+      }
+    }
+
+    // Mini Dragon Fireball
+    if (pet.id === 'dragon') {
+      dragonFireTimer -= dt;
+      if (dragonFireTimer <= 0) {
+        dragonFireTimer = 11;
+        spawnProjectile(petPos.x + 8, petPos.y, 240, 0, 'fire');
+        audio.skill();
+      }
+    }
+
+    // Update Projectiles (Dragon Fireballs & Pirate Cannonballs)
+    for (let i = 0; i < MAX_PROJECTILES; i++) {
+      const pr = projectilePool[i];
+      if (!pr.active) continue;
+      pr.x += pr.vx * dt;
+      pr.y += pr.vy * dt;
+      for (let j = 0; j < MAX_OBSTACLES; j++) {
+        const ob = obstaclePool[j];
+        if (!ob.active || ob.shattered) continue;
+        const canBreak = pr.kind === 'cannon' || ob.variant === 'crystal';
+        if (canBreak && Math.abs(pr.x - (ob.x + 15)) < 18) {
+          shatterObstacle(ob, 2);
+          pr.active = false;
+          break;
+        }
+      }
+      if (pr.x > LOGICAL_W + 20 || pr.y < -10 || pr.y > AIR_H + 10) pr.active = false;
+    }
+
+    // Spawn & Update Obstacles
+    let maxObX = -999;
+    for (let i = 0; i < MAX_OBSTACLES; i++) {
+      if (obstaclePool[i].active && obstaclePool[i].x > maxObX) maxObX = obstaclePool[i].x;
+    }
+    if (maxObX < LOGICAL_W + 40) {
+      spawnObstacle(maxObX > -900 ? maxObX + getObSpacing() : LOGICAL_W + 60);
+    }
+
+    for (let i = 0; i < MAX_OBSTACLES; i++) {
+      const ob = obstaclePool[i];
+      if (!ob.active) continue;
+      ob.x -= baseScroll * dt;
+      if (ob.variant === 'bobbing') {
+        ob.phase += 2.0 * dt;
+        ob.gapY = ob.baseGapY + Math.sin(ob.phase) * ob.amp;
+      }
+
+      const topBot = Math.floor(ob.gapY - ob.gapH / 2);
+      const botTop = Math.floor(ob.gapY + ob.gapH / 2);
+
+      if (!ob.shattered) {
+        const hitTop = circleRectHit(bird.x, bird.y, effR, ob.x, 0, ob.w, topBot);
+        const hitBot = circleRectHit(bird.x, bird.y, effR, ob.x, botTop, ob.w, AIR_H - botTop);
+        if (hitTop || hitBot) {
+          handleHit(ob);
+          if (gameState === STATE.DYING) return;
+        }
+      }
+
+      if (!ob.passed && ob.x + ob.w * 0.5 < bird.x) {
+        ob.passed = true;
+        score += Math.max(1, Math.round(getScoreMultiplier()));
+        setBirdMood('happy', 0.55);
+        celebratePet();
+
+        if (saveData.autoCycleBiomes && score > 0 && score % 15 === 0) {
+          prevBiomeIdx = activeBiomeIdx;
+          activeBiomeIdx = (activeBiomeIdx + 1) % BIOMES.length;
+          biomeFade = 1.0;
+          showBiomeToast(BIOMES[activeBiomeIdx].name);
+        }
+
+        const dTop = Math.abs((bird.y - effR) - topBot);
+        const dBot = Math.abs(botTop - (bird.y + effR));
+        const ccWindow = sp.id === 'flamingo' ? 13.5 : 9.5;
+        if (!ob.shattered && Math.min(dTop, dBot) <= ccWindow) {
+          closeCallCount++;
+          streak = Math.min(5, streak + 1);
+          maxStreak = Math.max(maxStreak, streak);
+          const ccBase = sp.id === 'raven' ? 4 : 2;
+          const ccPts = Math.round(ccBase * getScoreMultiplier());
+          score += ccPts;
+          spawnParticle(bird.x + 10, bird.y - 10, 12, -26, 2, '#f472b6', 0.85, 'heart');
+          audio.closeCall();
+          addPopup(bird.x, bird.y - 14, `CLOSE +${ccPts}`, '#fde047');
+          if (streak >= 3) sayQuip(FUNNY_QUIPS[Math.floor(Math.random() * FUNNY_QUIPS.length)], 0.9);
+        } else if (streak > 1 && Math.min(dTop, dBot) > 18) {
+          streak = Math.max(1, streak - 1);
+        }
+
+        audio.score(1 + (streak - 1) * 0.08);
+        updateScoreHUD();
+      }
+
+      if (ob.x + ob.w < -40) ob.active = false;
+    }
+
+    // Collectibles (Coins, Mega Coins & Power-Ups)
+    let magRad = bird.powerups.magnet > 0 ? (sp.id === 'falcon' ? 135 : 95) : 0;
+    if (pet.id === 'wisp' || sp.id === 'cyber') magRad = Math.max(magRad, 68);
+
+    for (let i = 0; i < MAX_COLLECTIBLES; i++) {
+      const c = collectiblePool[i];
+      if (!c.active) continue;
+      c.phase += dt * 5;
+      c.x -= baseScroll * dt;
+
+      if (magRad > 0 && (c.kind === 'feather' || c.kind === 'megacoin')) {
+        const dx = bird.x - c.x, dy = bird.y - c.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < magRad && dist > 1) {
+          c.x += (dx / dist) * 215 * dt;
+          c.y += (dy / dist) * 215 * dt;
+        }
+      }
+
+      if (Math.hypot(bird.x - c.x, bird.y - c.y) < effR + c.r + 5) {
+        if (c.kind === 'feather' || c.kind === 'megacoin') {
+          const baseVal = c.kind === 'megacoin' ? 5 : 1;
+          const val = sp.id === 'macaw' ? Math.ceil(baseVal * 1.5) : baseVal;
+          runFeathers += val;
+          setBirdMood('happy', 0.55);
+          celebratePet();
+          spawnParticle(c.x, c.y - 4, (Math.random() - 0.5) * 18, -28, 2, '#fef08a', 0.65, 'note');
+          if (c.kind === 'megacoin') {
+            audio.megaCoin();
+            addPopup(c.x, c.y - 10, `MEGA +${val}!`, '#fde047');
+            sayQuip('SHINY!');
+          } else {
+            audio.feather();
+            addPopup(c.x, c.y - 8, `+${val}`, '#fde68a');
+          }
+        } else {
+          bird.powerups[c.pType] = getPowerupDuration(c.pType);
+          audio.powerup();
+          const lbl = { magnet: 'MAGNET!', shield: 'SHIELD!', slowmo: 'SLOW-MO!', doubleScore: '2X SCORE!' };
+          addPopup(c.x, c.y - 12, lbl[c.pType], '#bae6fd');
+          for (let k = 0; k < 8; k++) {
+            spawnParticle(c.x, c.y, (Math.random() - 0.5) * 80, (Math.random() - 0.5) * 80, 2, '#fde047', 0.4, 'feather');
+          }
+        }
+        c.active = false;
+        continue;
+      }
+
+      if (c.x < -25) c.active = false;
+    }
+
+    // Fever sparkles on 3+ streak
+    if (streak >= 3 && Math.random() < dt * 14) {
+      const fCols = ['#fde047', '#f472b6', '#38bdf8', '#4ade80'];
+      spawnParticle(bird.x - 8, bird.y + (Math.random() - 0.5) * 10, -40, (Math.random() - 0.5) * 20, 2, fCols[(globalTime * 20 | 0) % 4], 0.4, 'feather');
+    }
+
+    updateParticlesAndPopups(dt);
+  }
+
+  // --------------------------------------------------------------------------
+  // 10. 32-BIT PIXEL-ART RENDERING ENGINE
+  // --------------------------------------------------------------------------
+  function drawPixelCircle(cx, cy, r, col) {
+    ctx.fillStyle = col;
+    for (let y = -r; y <= r; y++) {
+      const half = Math.floor(Math.sqrt(r * r - y * y));
+      ctx.fillRect((cx - half) | 0, (cy + y) | 0, (half * 2 + 1) | 0, 1);
+    }
+  }
+
+  function render() {
+    const b = BIOMES[activeBiomeIdx];
+    ctx.save();
+
+    if (shakeMag > 0.3) {
+      ctx.translate(((Math.random() - 0.5) * shakeMag) | 0, ((Math.random() - 0.5) * shakeMag) | 0);
+    }
+
+    // 1. Pre-baked Bayer-Dithered Sky
+    if (skyCache[activeBiomeIdx]) ctx.drawImage(skyCache[activeBiomeIdx], 0, 0);
+    if (biomeFade > 0.02 && skyCache[prevBiomeIdx]) {
+      ctx.globalAlpha = biomeFade;
+      ctx.drawImage(skyCache[prevBiomeIdx], 0, 0);
+      ctx.globalAlpha = 1;
+    }
+
+    // 2. Aurora Ribbons
+    if (b.landmark === 'aurora') {
+      for (let x = 0; x < LOGICAL_W; x += 6) {
+        const ay = 34 + ((Math.sin(x * 0.03 + globalTime * 2) * 14) | 0);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.36)';
+        ctx.fillRect(x, ay, 6, 18);
+        ctx.fillStyle = 'rgba(167, 139, 250, 0.22)';
+        ctx.fillRect(x, ay - 8, 6, 8);
+      }
+    }
+
+    // 3. Pixel Sun / Moon
+    const sunX = Math.floor(LOGICAL_W * 0.72);
+    const sunY = 58;
+    drawPixelCircle(sunX, sunY, 22, b.sunHalo);
+    drawPixelCircle(sunX, sunY, 15, b.sunCol);
+
+    // 4. Puffy Pixel Clouds & Distant Bird Flock
+    clouds.forEach(c => {
+      const cx = (c.x * LOGICAL_W) | 0, cy = c.y | 0;
+      ctx.fillStyle = b.cloudShade; ctx.fillRect(cx, cy + 5, c.w, 8);
+      ctx.fillStyle = b.cloudCol; ctx.fillRect(cx + 3, cy + 2, c.w - 6, 8);
+      ctx.fillRect(cx + 8, cy - 3, c.w - 16, 6);
+    });
+    ctx.fillStyle = b.mtnFar;
+    bgFlock.forEach(f => {
+      const fx = (f.x * LOGICAL_W) | 0, fy = f.y | 0;
+      const flap = Math.sin(f.phase) > 0 ? -1 : 1;
+      ctx.fillRect(fx, fy, 2, 1);
+      ctx.fillRect(fx - 2, fy + flap, 2, 1);
+      ctx.fillRect(fx + 2, fy + flap, 2, 1);
+    });
+
+    // 5. Parallax Background Layers
+    drawPixelMountains(AIR_H, 54, 0.015, scrollX * 0.14, b.mtnFar);
+    drawPixelMountains(AIR_H, 34, 0.024, scrollX * 0.34, b.mtnMid);
+
+    // 6. Ambient Biome Particles
+    drawPixelWeather(b);
+
+    // 7. Biome-Matched Obstacles
+    for (let i = 0; i < MAX_OBSTACLES; i++) {
+      const ob = obstaclePool[i];
+      if (ob.active && !ob.shattered) drawPixelObstacle(ob, b);
+    }
+
+    // 8. Collectibles (Spinning Pixel Coins, Mega Coins & Pixel-Art Power-Up Icons!)
+    for (let i = 0; i < MAX_COLLECTIBLES; i++) {
+      const c = collectiblePool[i];
+      if (!c.active) continue;
+      const cx = c.x | 0, cy = (c.y + Math.sin(c.phase) * 2.5) | 0;
+      if (c.kind === 'feather') {
+        // Crisp Spinning Golden Pixel Coin
+        const spin = Math.abs(Math.cos(c.phase * 0.9));
+        const cw = Math.max(3, Math.round(8 * spin));
+        const ox = cx - (cw >> 1);
+        ctx.fillStyle = '#05070d'; ctx.fillRect(ox - 1, cy - 5, cw + 2, 10);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(ox, cy - 4, cw, 8);
+        if (cw >= 4) {
+          ctx.fillStyle = '#facc15'; ctx.fillRect(ox + 1, cy - 3, cw - 2, 6);
+          ctx.fillStyle = '#fef08a'; ctx.fillRect(ox + 1, cy - 3, Math.max(1, cw - 3), 2);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(ox + 1, cy - 3, 1, 1);
+        }
+      } else if (c.kind === 'megacoin') {
+        // Big Sparkling Ruby-Gold Mega Coin (+5)
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.25)'; ctx.fillRect(cx - 8, cy - 8, 16, 16);
+        ctx.fillStyle = '#05070d'; ctx.fillRect(cx - 6, cy - 6, 12, 12);
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(cx - 5, cy - 5, 10, 10);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(cx - 4, cy - 4, 8, 8);
+        ctx.fillStyle = '#f43f5e'; ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(cx - 3, cy - 3, 2, 1);
+      } else {
+        // Crisp 16x16 Pixel-Art Power-Up Icon with pulsing aura!
+        const pulse = Math.sin(c.phase * 1.4) > 0 ? 1 : 0;
+        const glowCols = { magnet: 'rgba(192,132,252,0.35)', shield: 'rgba(56,189,248,0.35)', slowmo: 'rgba(52,211,153,0.35)', doubleScore: 'rgba(250,204,21,0.35)' };
+        ctx.fillStyle = glowCols[c.pType] || 'rgba(255,255,255,0.3)';
+        ctx.fillRect(cx - 9 - pulse, cy - 9 - pulse, 18 + pulse * 2, 18 + pulse * 2);
+        const icon = POWERUP_ICONS[c.pType];
+        if (icon) ctx.drawImage(icon, cx - 8, cy - 8, 16, 16);
+      }
+    }
+
+    // 9. Projectiles, Quack Wave & Cyber Orbital Laser
+    for (let i = 0; i < MAX_PROJECTILES; i++) {
+      const pr = projectilePool[i];
+      if (!pr.active) continue;
+      const px = pr.x | 0, py = pr.y | 0;
+      if (pr.kind === 'cannon') {
+        ctx.fillStyle = '#05070d'; ctx.fillRect(px - 5, py - 5, 10, 10);
+        ctx.fillStyle = '#334155'; ctx.fillRect(px - 4, py - 4, 8, 8);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(px - 3, py - 3, 2, 2);
+      } else {
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(px - 5, py - 3, 10, 6);
+        ctx.fillStyle = '#fde047'; ctx.fillRect(px - 2, py - 2, 6, 4);
+      }
+    }
+
+    if (quackRing.active) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.strokeRect((quackRing.x - quackRing.r) | 0, (quackRing.y - quackRing.r * 0.7) | 0, (quackRing.r * 2) | 0, (quackRing.r * 1.4) | 0);
+    }
+
+    if (laserTimer > 0) {
+      const ly = bird.y | 0;
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.55)'; ctx.fillRect(bird.x + 8, ly - 9, LOGICAL_W, 18);
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(bird.x + 8, ly - 5, LOGICAL_W, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bird.x + 8, ly - 2, LOGICAL_W, 4);
+    }
+
+    // 10. Real-Time Reflective Pixel Water
+    drawPixelWater(b, sunX);
+
+    // 11. Companion Pet (14x14 with happy hop & spin)
+    const pet = getEquippedPet();
+    if (pet.id !== 'none' && petCache[pet.id]) {
+      const pf = ((globalTime * 8) | 0) % 2;
+      ctx.save();
+      ctx.translate(petPos.x | 0, (petPos.y + petPos.hopY) | 0);
+      if (petPos.spin > 0) ctx.rotate(petPos.spin);
+      ctx.drawImage(petCache[pet.id][pf], -7, -7, 14, 14);
+      ctx.restore();
+    }
+
+    // 12. 32x32 Bird + Equipped Animated Hat + Squash & Stretch + Expressions
+    const bx = bird.x | 0, by = bird.y | 0;
+    const sp = getEquippedBird();
+    const hatId = saveData.equippedHat || 'none';
+
+    let wingFrame = 'mid';
+    if (bird.dashTimer > 0) wingFrame = 'dash';
+    else if (sp.id === 'hummingbird') wingFrame = ((globalTime * 24) | 0) % 2 === 0 ? 'up' : 'down';
+    else if (bird.wingTimer > 0.12 || (gameState === STATE.TITLE && Math.sin(globalTime * 9) > 0.3)) wingFrame = 'up';
+    else if (bird.wingTimer > 0 || (gameState === STATE.TITLE && Math.sin(globalTime * 9) < -0.3)) wingFrame = 'down';
+
+    let expr = 'normal';
+    if (gameState === STATE.DYING) expr = 'dizzy';
+    else if (bird.mood !== 'normal') expr = bird.mood;
+    else if (bird.isBlinking) expr = 'blink';
+
+    const img = getBirdSprite(sp.id, wingFrame, expr);
+
+    bird.afterimages.forEach(ai => {
+      ctx.globalAlpha = Math.max(0, ai.life * 3);
+      ctx.drawImage(img, (ai.x - 13) | 0, (ai.y - 13) | 0, 27, 27);
+    });
+    ctx.globalAlpha = bird.phaseTimer > 0 ? 0.55 : 1;
+
+    if (bird.powerups.shield > 0) {
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+      ctx.strokeRect(bx - 14, by - 13, 28, 26);
+    }
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(bird.angle + bird.spinBoost);
+    ctx.scale(bird.scaleX * (27 / 32), bird.scaleY * (27 / 32));
+    ctx.translate(-16, -16);
+    ctx.drawImage(img, 0, 0);
+    drawHat32(ctx, hatId, globalTime);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // Cute Speech Bubble above bird!
+    if (birdSpeech.timer > 0 && birdSpeech.text) {
+      ctx.font = 'bold 7px monospace';
+      const tw = ctx.measureText(birdSpeech.text).width + 8;
+      const sx = Math.max(4, Math.min(LOGICAL_W - tw - 4, (bx - tw / 2) | 0));
+      const sy = Math.max(4, (by - 28) | 0);
+      ctx.fillStyle = '#05070d'; ctx.fillRect(sx - 1, sy - 1, tw + 2, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, sy, tw, 10);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 1, sy + 10, 2, 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText(birdSpeech.text, sx + tw / 2, sy + 7.5);
+    }
+
+    // 3 Orbiting Pixel Stars on Crash
+    if (gameState === STATE.DYING) {
+      for (let s = 0; s < 3; s++) {
+        const a = globalTime * 8 + s * 2.09;
+        const sx = (bx + Math.cos(a) * 11) | 0;
+        const sy = (by - 14 + Math.sin(a) * 4) | 0;
+        ctx.fillStyle = s % 2 === 0 ? '#fde047' : '#ffffff';
+        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.fillRect(sx, sy - 1, 1, 3);
+      }
+    }
+
+    // 13. Pooled Particles & Popups
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particlePool[i];
+      if (!p.active) continue;
+      const px = p.x | 0, py = p.y | 0;
+      ctx.fillStyle = p.col;
+      if (p.kind === 'heart') {
+        ctx.fillRect(px - 2, py - 1, 2, 2);
+        ctx.fillRect(px + 1, py - 1, 2, 2);
+        ctx.fillRect(px - 1, py, 3, 2);
+        ctx.fillRect(px, py + 2, 1, 1);
+      } else if (p.kind === 'note') {
+        ctx.fillRect(px, py - 3, 1, 5);
+        ctx.fillRect(px + 1, py - 3, 2, 1);
+        ctx.fillRect(px - 2, py + 1, 2, 2);
+      } else if (p.kind === 'puff') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 1;
+        ctx.strokeRect(px - (p.size >> 1), py - 2, p.size | 0, 4);
+      } else if (p.kind === 'ripple') {
+        ctx.fillRect(px - (p.size >> 1), py, p.size | 0, 1);
+      } else {
+        ctx.fillRect(px, py, p.size | 0, p.size | 0);
+      }
+    }
+
+    ctx.font = 'bold 9px monospace';
+    ctx.textAlign = 'center';
+    for (let i = 0; i < MAX_POPUPS; i++) {
+      const pop = popupPool[i];
+      if (!pop.active) continue;
+      ctx.fillStyle = '#05070d';
+      ctx.fillText(pop.text, (pop.x | 0) + 1, (pop.y | 0) + 1);
+      ctx.fillStyle = pop.col;
+      ctx.fillText(pop.text, pop.x | 0, pop.y | 0);
+    }
+
+    // 14. Foreground Depth Silhouettes
+    ctx.fillStyle = '#05070d';
+    fgBushes.forEach(fb => {
+      const fx = fb.x | 0;
+      ctx.fillRect(fx, LOGICAL_H - fb.h, fb.w, fb.h);
+      ctx.fillRect(fx + 5, LOGICAL_H - fb.h - 5, fb.w - 10, 5);
+    });
+
+    if (lightningAlpha > 0.05) {
+      ctx.fillStyle = `rgba(226, 232, 240, ${lightningAlpha})`;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    }
+    if (flashAlpha > 0.05) {
+      ctx.fillStyle = flashCol; ctx.globalAlpha = flashAlpha;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H); ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  function drawPixelMountains(baseY, amp, freq, offset, col) {
+    ctx.fillStyle = col;
+    for (let x = 0; x < LOGICAL_W; x += 4) {
+      const nx = x + offset;
+      const h = (Math.sin(nx * freq) * amp * 0.55 + Math.cos(nx * freq * 2.1) * amp * 0.28 + amp * 0.65) | 0;
+      ctx.fillRect(x, baseY - h, 4, h);
+    }
+  }
+
+  function drawPixelWeather(b) {
+    if (b.weather === 'storm') {
+      ctx.fillStyle = '#94a3b8';
+      for (let i = 0; i < 24; i++) {
+        const rx = (((i * 37 + globalTime * 140) | 0) % (LOGICAL_W + 20)) - 10;
+        const ry = (((i * 53 + globalTime * 310) | 0) % AIR_H);
+        ctx.fillRect(rx, ry, 1, 6); ctx.fillRect(rx - 1, ry + 6, 1, 4);
+      }
+    }
+    weatherMotes.forEach(m => {
+      const mx = (m.x * LOGICAL_W) | 0, my = m.y | 0;
+      if (b.weather === 'snow' || b.weather === 'bubbles') {
+        ctx.fillStyle = b.weather === 'bubbles' ? '#a5f3fc' : '#ffffff';
+        ctx.fillRect(mx, my, 2, 2);
+      } else if (b.weather === 'petals' || b.weather === 'maple') {
+        ctx.fillStyle = b.weather === 'maple' ? '#ef4444' : '#fbcfe8';
+        ctx.fillRect(mx, my, 3, 2);
+      } else if (b.weather === 'fireflies' || b.weather === 'sparkles') {
+        if (Math.sin(m.phase * 2) > 0) {
+          ctx.fillStyle = b.weather === 'sparkles' ? '#c084fc' : '#fde047';
+          ctx.fillRect(mx, my, 2, 2);
+        }
+      } else if (b.weather === 'butterflies') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(mx, my, 2, 2);
+        ctx.fillRect(mx + 2, my + (((globalTime * 12) | 0) % 2), 2, 2);
+      } else {
+        ctx.fillStyle = (b.weather === 'storm' || b.weather === 'embers') ? '#fb923c' : '#fef08a';
+        ctx.fillRect(mx, my, 2, 2);
+      }
+    });
+  }
+
+  function drawPixelObstacle(ob, b) {
+    const x = ob.x | 0;
+    const topH = Math.max(0, (ob.gapY - ob.gapH / 2) | 0);
+    const botY = (ob.gapY + ob.gapH / 2) | 0;
+    const botH = Math.max(0, AIR_H - botY);
+    const isCrys = ob.variant === 'crystal';
+
+    const dCol = isCrys ? '#0369a1' : b.pillarDark;
+    const mCol = isCrys ? '#38bdf8' : b.pillarMid;
+    const lCol = isCrys ? '#bae6fd' : b.pillarLight;
+    const hCol = isCrys ? '#ffffff' : b.pillarHi;
+    const capC = isCrys ? '#e0f2fe' : b.capCol;
+    const capH = isCrys ? '#ffffff' : b.capHi;
+
+    drawPixelPillar(x, 0, ob.w, topH, true, dCol, mCol, lCol, hCol, capC, capH);
+    drawPixelPillar(x, botY, ob.w, botH, false, dCol, mCol, lCol, hCol, capC, capH);
+  }
+
+  function drawPixelPillar(x, y, w, h, isTop, dCol, mCol, lCol, hCol, capC, capHi) {
+    if (h <= 0) return;
+    ctx.fillStyle = '#05070d'; ctx.fillRect(x + 1, y, w - 2, h);
+    ctx.fillStyle = dCol; ctx.fillRect(x + 2, y, w - 4, h);
+    ctx.fillStyle = mCol; ctx.fillRect(x + 5, y, w - 11, h);
+    ctx.fillStyle = lCol; ctx.fillRect(x + 7, y, 5, h);
+    ctx.fillStyle = hCol; ctx.fillRect(x + 8, y, 2, h);
+
+    const ch = Math.min(10, h);
+    const cy = isTop ? (y + h - ch) : y;
+    ctx.fillStyle = '#05070d'; ctx.fillRect(x - 1, cy, w + 2, ch);
+    ctx.fillStyle = capC; ctx.fillRect(x, cy + 1, w, ch - 2);
+    ctx.fillStyle = capHi; ctx.fillRect(x + 2, cy + 1, w - 6, 2);
+
+    if (!isTop && h > 12) {
+      const sway = Math.sin(globalTime * 4 + x * 0.1) > 0 ? 1 : 0;
+      ctx.fillStyle = capHi;
+      ctx.fillRect(x + 4 + sway, cy - 2, 2, 2);
+      ctx.fillRect(x + w - 7 + sway, cy - 2, 2, 2);
+    }
+  }
+
+  function drawPixelWater(b, sunX) {
+    ctx.fillStyle = b.waterTop; ctx.fillRect(0, AIR_H, LOGICAL_W, WATER_H);
+    ctx.fillStyle = b.waterBot; ctx.fillRect(0, AIR_H + 18, LOGICAL_W, WATER_H - 18);
+    for (let i = 0; i < 10; i++) {
+      const ry = AIR_H + 2 + i * 4;
+      const rw = Math.max(6, 30 - i * 2);
+      const shift = (Math.sin(globalTime * 4 + i) * 4) | 0;
+      ctx.fillStyle = i % 2 === 0 ? b.sunHalo : b.sunCol;
+      ctx.fillRect(sunX - (rw >> 1) + shift, ry, rw, 2);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(0, AIR_H, LOGICAL_W, 1);
+    const off = (scrollX * 0.8) | 0;
+    ctx.fillStyle = '#ffffff';
+    for (let x = 0; x < LOGICAL_W; x += 34) {
+      const gx = ((x - (off % 34)) + 34) % LOGICAL_W;
+      ctx.fillRect(gx, AIR_H + 8, 5, 1);
+      ctx.fillRect((gx + 16) % LOGICAL_W, AIR_H + 22, 3, 1);
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 11. UI CONTROLLERS & MODALS
+  // --------------------------------------------------------------------------
+  function showToast(msg) {
+    const el = document.getElementById('sysToast');
+    document.getElementById('sysToastText').textContent = msg;
+    el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2000);
+  }
+
+  function showBiomeToast(name) {
+    const el = document.getElementById('biomeToast');
+    document.getElementById('biomeToastText').textContent = name.toUpperCase();
+    el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2400);
+  }
+
+  function updateTopHUD() {
+    document.getElementById('hudFeathers').textContent = saveData.feathers;
+    document.getElementById('hudBest').textContent = saveData.bestScores[selectedMode] || 0;
+    document.getElementById('titleBiomeLabel').textContent = BIOMES[activeBiomeIdx].name.toUpperCase();
+    document.getElementById('titleBirdLabel').textContent = getEquippedBird().name.toUpperCase();
+    document.getElementById('titleHatLabel').textContent = getEquippedHat().name.toUpperCase();
+    document.getElementById('titlePetLabel').textContent = getEquippedPet().id === 'none' ? 'NO PET' : getEquippedPet().name.toUpperCase();
+    document.getElementById('iconAudioOn').classList.toggle('hidden', !saveData.audioEnabled);
+    document.getElementById('iconAudioOff').classList.toggle('hidden', saveData.audioEnabled);
+    document.getElementById('missionDot').classList.toggle('hidden', !saveData.missions.some(m => m.progress >= m.target));
+  }
+
+  function updateScoreHUD() {
+    document.getElementById('hudScore').textContent = score;
+    const badge = document.getElementById('hudStreakBadge');
+    if (streak > 1) {
+      badge.classList.remove('hidden');
+      badge.textContent = streak >= 3 ? `FEVER STREAK x${streak}!` : `CLOSE CALL x${streak}`;
+    } else badge.classList.add('hidden');
+  }
+
+  function updateSkillHUD() {
+    const btn = document.getElementById('btnSkill');
+    const bar = document.getElementById('skillBarFill');
+    const maxCD = getSkillCooldown();
+    const pct = bird.skillCD <= 0 ? 100 : Math.max(0, Math.min(100, ((maxCD - bird.skillCD) / maxCD) * 100));
+    bar.style.width = `${pct}%`;
+    btn.classList.toggle('skill-cd', bird.skillCD > 0);
+  }
+
+  // Pre-rendered data URLs for Power-Up HUD Icons
+  const POWERUP_DATA_URLS = {};
+  Object.keys(POWERUP_ICONS).forEach(k => { POWERUP_DATA_URLS[k] = POWERUP_ICONS[k].toDataURL(); });
+
+  function renderPowerupBarsHUD() {
+    const box = document.getElementById('hudPowerupBars');
+    const active = Object.entries(bird.powerups).filter(([, rem]) => rem > 0);
+    if (!active.length) { box.classList.add('hidden'); box.classList.remove('flex'); return; }
+    box.classList.remove('hidden'); box.classList.add('flex');
+    box.innerHTML = active.map(([k, rem]) => `
+      <div class="glass-pill px-2 py-1 flex items-center gap-1.5">
+        <img src="${POWERUP_DATA_URLS[k]}" class="pixel-canvas w-4 h-4 shrink-0" alt="${k}"/>
+        <span class="text-[9px] font-bold text-white">${rem.toFixed(0)}s</span>
+      </div>
+    `).join('');
+  }
+
+  function showReadyUI() {
+    document.getElementById('titleOverlay').classList.add('hidden');
+    document.getElementById('gameOverModal').classList.add('hidden');
+    document.getElementById('pauseModal').classList.add('hidden');
+    document.getElementById('liveScoreBox').classList.remove('hidden');
+    document.getElementById('liveScoreBox').classList.add('flex');
+    document.getElementById('readyPrompt').classList.remove('hidden');
+    document.getElementById('readyPrompt').classList.add('flex');
+    const sp = getEquippedBird();
+    document.getElementById('readyBirdPerk').textContent = `${sp.name.toUpperCase()} — ${sp.perk}`;
+    document.getElementById('readySkillHint').textContent = `SKILL (SHIFT / E / BUTTON): ${sp.skillName} — ${sp.skillDesc}`;
+    updateScoreHUD();
+  }
+
+  function showTitleUI() {
+    gameState = STATE.TITLE;
+    document.getElementById('titleOverlay').classList.remove('hidden');
+    document.getElementById('gameOverModal').classList.add('hidden');
+    document.getElementById('pauseModal').classList.add('hidden');
+    document.getElementById('liveScoreBox').classList.add('hidden');
+    document.getElementById('readyPrompt').classList.add('hidden');
+    document.getElementById('btnPause').classList.add('hidden');
+    document.getElementById('skillHudContainer').classList.add('hidden');
+    document.getElementById('hudPowerupBars').classList.add('hidden');
+    updateTopHUD();
+  }
+
+  function renderBiomesModal() {
+    const autoBtn = document.getElementById('btnAutoCycle');
+    autoBtn.textContent = saveData.autoCycleBiomes ? 'ON' : 'OFF';
+    autoBtn.className = saveData.autoCycleBiomes
+      ? 'px-3 py-1 rounded border border-amber-400 bg-amber-400/20 text-amber-200 font-bold text-xs cursor-pointer'
+      : 'px-3 py-1 rounded border border-slate-600 bg-slate-800 text-slate-400 font-bold text-xs cursor-pointer';
+
+    document.getElementById('biomesGrid').innerHTML = BIOMES.map((b, idx) => {
+      const sel = saveData.selectedBiome === idx;
+      return `
+        <button onclick="window._selectBiome(${idx})" class="glass-card p-2.5 text-left flex items-center gap-3 cursor-pointer ${sel ? 'glass-active' : ''}">
+          <div class="w-11 h-11 shrink-0 rounded overflow-hidden border border-white/15 flex flex-col">
+            <div class="flex-1" style="background:${b.swatch[0]}"></div>
+            <div class="flex-1" style="background:${b.swatch[1]}"></div>
+            <div class="flex-1" style="background:${b.swatch[2]}"></div>
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-white truncate">${b.name}</div>
+            <div class="text-[9px] text-slate-400 mt-0.5 truncate">${b.tag}</div>
+            ${sel ? '<div class="text-[9px] font-bold text-amber-300 mt-0.5">ACTIVE</div>' : ''}
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+  window._selectBiome = (idx) => {
+    saveData.selectedBiome = idx; activeBiomeIdx = idx;
+    persistSave(); updateTopHUD(); renderBiomesModal();
+    showBiomeToast(BIOMES[idx].name);
+  };
+
+  let rosterAnimId = null;
+  function renderRosterModal() {
+    document.getElementById('rosterGrid').innerHTML = BIRDS.map(b => {
+      const unlocked = saveData.unlockedBirds.includes(b.id);
+      const equipped = saveData.equippedBird === b.id;
+      let btn = '';
+      if (equipped) btn = `<span class="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[9px] font-bold rounded">EQUIPPED</span>`;
+      else if (unlocked) btn = `<button onclick="window._equipBird('${b.id}')" class="glass-card px-2.5 py-1 text-white text-[9px] font-bold cursor-pointer">SELECT</button>`;
+      else {
+        const ok = saveData.feathers >= b.price;
+        btn = `<button onclick="window._buyBird('${b.id}')" class="px-2.5 py-1 rounded ${ok ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} text-[9px] font-bold cursor-pointer">BUY ${b.price}</button>`;
+      }
+      return `
+        <div class="glass-card p-2.5 flex flex-col justify-between gap-2 ${equipped ? 'glass-active' : ''}">
+          <div class="flex items-center gap-2.5">
+            <canvas id="pv_${b.id}" width="32" height="32" class="pixel-canvas w-14 h-14 bg-slate-950/80 rounded-lg border border-white/10 shrink-0"></canvas>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-white truncate">${b.name}</div>
+              <div class="text-[9px] text-slate-300 mt-0.5 leading-tight">${b.perk}</div>
+              <div class="text-[9px] text-sky-300 mt-1 leading-tight font-bold">SKILL: ${b.skillName}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1.5 border-t border-white/10">
+            <span class="text-[8px] text-slate-400 truncate pr-2">${b.skillDesc}</span>
+            ${btn}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    cancelAnimationFrame(rosterAnimId);
+    const modal = document.getElementById('rosterModal');
+    function animPreviews() {
+      if (modal.classList.contains('hidden')) return;
+      BIRDS.forEach((sp, idx) => {
+        const c = document.getElementById(`pv_${sp.id}`);
+        if (!c) return;
+        const pctx = c.getContext('2d');
+        pctx.imageSmoothingEnabled = false;
+        pctx.clearRect(0, 0, 32, 32);
+        const fKey = ['up', 'mid', 'down'][((globalTime * (sp.id === 'hummingbird' ? 18 : 7) + idx) | 0) % 3];
+        pctx.drawImage(getBirdSprite(sp.id, fKey, 'normal'), 0, 0);
+        drawHat32(pctx, saveData.equippedHat || 'none', globalTime);
+      });
+      rosterAnimId = requestAnimationFrame(animPreviews);
+    }
+    rosterAnimId = requestAnimationFrame(animPreviews);
+  }
+
+  window._equipBird = (id) => {
+    saveData.equippedBird = id;
+    persistSave(); updateTopHUD(); renderRosterModal();
+    showToast(`${getEquippedBird().name} SELECTED!`);
+    sayQuip('LETS FLY!');
+  };
+  window._buyBird = (id) => {
+    const sp = BIRDS.find(b => b.id === id);
+    if (!sp || saveData.feathers < sp.price) { showToast('NEED MORE GOLDEN COINS!'); return; }
+    saveData.feathers -= sp.price;
+    saveData.unlockedBirds.push(id);
+    saveData.equippedBird = id;
+    persistSave(); audio.powerup(); spawnConfetti(22); updateTopHUD(); renderRosterModal();
+    showToast(`${sp.name} UNLOCKED!`);
+  };
+
+  // HAT SHOP MODAL (Live Animated Previews of Your Current Bird Wearing Every Hat!)
+  let hatsAnimId = null;
+  function renderHatsModal() {
+    document.getElementById('hatsGrid').innerHTML = HATS.map(h => {
+      const unlocked = saveData.unlockedHats.includes(h.id);
+      const equipped = saveData.equippedHat === h.id;
+      let btn = '';
+      if (equipped) btn = `<span class="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[9px] font-bold rounded">WORN</span>`;
+      else if (unlocked) btn = `<button onclick="window._equipHat('${h.id}')" class="glass-card px-2.5 py-1 text-white text-[9px] font-bold cursor-pointer">WEAR</button>`;
+      else {
+        const ok = saveData.feathers >= h.price;
+        btn = `<button onclick="window._buyHat('${h.id}')" class="px-2.5 py-1 rounded ${ok ? 'bg-pink-400 text-slate-950' : 'bg-slate-800 text-slate-400'} text-[9px] font-bold cursor-pointer">BUY ${h.price}</button>`;
+      }
+      return `
+        <div class="glass-card p-2.5 flex flex-col items-center text-center justify-between gap-2 ${equipped ? 'glass-active' : ''}">
+          <canvas id="hatpv_${h.id}" width="32" height="32" class="pixel-canvas w-16 h-16 bg-slate-950/80 rounded-lg border border-white/10"></canvas>
+          <div>
+            <div class="font-bold text-xs text-white">${h.name}</div>
+            <div class="text-[8px] text-slate-300 mt-0.5 leading-tight">${h.desc}</div>
+          </div>
+          <div class="w-full flex justify-center pt-1.5 border-t border-white/10">${btn}</div>
+        </div>
+      `;
+    }).join('');
+
+    cancelAnimationFrame(hatsAnimId);
+    const modal = document.getElementById('hatsModal');
+    const curBirdId = saveData.equippedBird;
+    function animHatPreviews() {
+      if (modal.classList.contains('hidden')) return;
+      HATS.forEach((h, idx) => {
+        const c = document.getElementById(`hatpv_${h.id}`);
+        if (!c) return;
+        const pctx = c.getContext('2d');
+        pctx.imageSmoothingEnabled = false;
+        pctx.clearRect(0, 0, 32, 32);
+        const fKey = ['up', 'mid', 'down'][((globalTime * 6 + idx) | 0) % 3];
+        pctx.drawImage(getBirdSprite(curBirdId, fKey, h.id === saveData.equippedHat ? 'happy' : 'normal'), 0, 0);
+        drawHat32(pctx, h.id, globalTime);
+      });
+      hatsAnimId = requestAnimationFrame(animHatPreviews);
+    }
+    hatsAnimId = requestAnimationFrame(animHatPreviews);
+  }
+
+  window._equipHat = (id) => {
+    saveData.equippedHat = id;
+    const h = getEquippedHat();
+    persistSave(); audio.feather(); updateTopHUD(); renderHatsModal();
+    showToast(`${h.name} EQUIPPED!`);
+    sayQuip(h.quip, 1.3);
+  };
+  window._buyHat = (id) => {
+    const h = HATS.find(x => x.id === id);
+    if (!h || saveData.feathers < h.price) { showToast('NEED MORE GOLDEN COINS!'); return; }
+    saveData.feathers -= h.price;
+    saveData.unlockedHats.push(id);
+    saveData.equippedHat = id;
+    persistSave(); audio.powerup(); spawnConfetti(26); updateTopHUD(); renderHatsModal();
+    showToast(`${h.name} UNLOCKED!`);
+    sayQuip(h.quip, 1.4);
+  };
+
+  function renderSanctuaryModal() {
+    document.getElementById('tabPanelPets').innerHTML = PETS.map(pt => {
+      const unlocked = saveData.unlockedPets.includes(pt.id);
+      const equipped = saveData.equippedPet === pt.id;
+      const btn = equipped
+        ? `<span class="text-[9px] font-bold text-emerald-300">EQUIPPED</span>`
+        : unlocked
+          ? `<button onclick="window._equipPet('${pt.id}')" class="glass-card px-2.5 py-1 text-[9px] font-bold text-white cursor-pointer">SELECT</button>`
+          : `<button onclick="window._buyPet('${pt.id}')" class="px-2.5 py-1 bg-amber-400 text-slate-950 rounded text-[9px] font-bold cursor-pointer">BUY ${pt.price}</button>`;
+      return `
+        <div class="glass-card p-2.5 flex flex-col justify-between gap-2 ${equipped ? 'glass-active' : ''}">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 bg-slate-950/80 rounded-lg border border-white/10 flex items-center justify-center shrink-0">
+              <span class="w-4 h-4 rounded-sm" style="background:${pt.col1}"></span>
+            </div>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-white">${pt.name}</div>
+              <div class="text-[9px] text-slate-300 mt-0.5 leading-tight">${pt.desc}</div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-1 border-t border-white/10">${btn}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('tabPanelTrails').innerHTML = TRAILS.map(t => {
+      const unlocked = saveData.unlockedTrails.includes(t.id);
+      const equipped = saveData.equippedTrail === t.id;
+      const btn = equipped
+        ? `<span class="text-[9px] font-bold text-emerald-300">EQUIPPED</span>`
+        : unlocked
+          ? `<button onclick="window._equipTrail('${t.id}')" class="glass-card px-2.5 py-1 text-[9px] font-bold text-white cursor-pointer">SELECT</button>`
+          : `<button onclick="window._buyTrail('${t.id}')" class="px-2.5 py-1 bg-amber-400 text-slate-950 rounded text-[9px] font-bold cursor-pointer">BUY ${t.price}</button>`;
+      return `
+        <div class="glass-card p-2.5 flex flex-col justify-between gap-2 ${equipped ? 'glass-active' : ''}">
+          <div class="flex items-center gap-2">
+            <div class="flex gap-1">${t.colors.map(c => `<span class="w-3 h-3 rounded-sm" style="background:${c}"></span>`).join('')}</div>
+            <div class="font-bold text-xs text-white">${t.name}</div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[9px] text-slate-400">${t.desc}</span>
+            ${btn}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('tabPanelUpgrades').innerHTML = UPGRADES.map(u => {
+      const lvl = saveData.upgrades[u.id] || 1;
+      const isMax = lvl >= 5;
+      const cost = u.baseCost * lvl;
+      const val = (u.baseVal + (lvl - 1) * u.step).toFixed(u.unit === '%' ? 0 : 1);
+      return `
+        <div class="glass-card p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs text-white">${u.name} <span class="text-amber-300">LV.${lvl}/5</span></div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${u.desc} (${val}${u.unit})</div>
+          </div>
+          ${isMax
+            ? `<span class="px-2.5 py-1 bg-amber-400/20 text-amber-300 text-[10px] font-bold rounded">MAX</span>`
+            : `<button onclick="window._buyUpgrade('${u.id}')" class="px-3 py-1.5 bg-amber-400 text-slate-950 rounded text-[10px] font-bold cursor-pointer shrink-0">UP ${cost}</button>`
+          }
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('tabPanelMissions').innerHTML = saveData.missions.map((m, idx) => {
+      const done = m.progress >= m.target;
+      const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+      return `
+        <div class="glass-card p-3 flex items-center justify-between gap-2">
+          <div class="flex-1">
+            <div class="text-xs font-bold text-white">${m.text}</div>
+            <div class="flex items-center gap-2 mt-2">
+              <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden">
+                <div class="h-full bg-amber-400" style="width:${pct}%"></div>
+              </div>
+              <span class="text-[10px] text-slate-300">${Math.min(m.progress, m.target)}/${m.target}</span>
+            </div>
+          </div>
+          ${done
+            ? `<button onclick="window._claimMission(${idx})" class="px-3 py-1.5 bg-emerald-400 text-slate-950 rounded font-bold text-[10px] cursor-pointer">CLAIM +${m.reward}</button>`
+            : `<span class="px-2 py-1 bg-slate-900/80 rounded text-amber-300 text-[10px] font-bold">+${m.reward}</span>`
+          }
+        </div>
+      `;
+    }).join('');
+  }
+
+  window._equipPet = (id) => { saveData.equippedPet = id; persistSave(); updateTopHUD(); renderSanctuaryModal(); showToast('COMPANION EQUIPPED!'); };
+  window._buyPet = (id) => {
+    const pt = PETS.find(x => x.id === id);
+    if (!pt || saveData.feathers < pt.price) { showToast('NEED MORE GOLDEN COINS!'); return; }
+    saveData.feathers -= pt.price; saveData.unlockedPets.push(id); saveData.equippedPet = id;
+    persistSave(); audio.powerup(); updateTopHUD(); renderSanctuaryModal(); showToast(`${pt.name} UNLOCKED!`);
+  };
+  window._equipTrail = (id) => { saveData.equippedTrail = id; persistSave(); renderSanctuaryModal(); showToast('TRAIL EQUIPPED!'); };
+  window._buyTrail = (id) => {
+    const t = TRAILS.find(x => x.id === id);
+    if (!t || saveData.feathers < t.price) { showToast('NEED MORE GOLDEN COINS!'); return; }
+    saveData.feathers -= t.price; saveData.unlockedTrails.push(id); saveData.equippedTrail = id;
+    persistSave(); audio.powerup(); updateTopHUD(); renderSanctuaryModal(); showToast(`${t.name} UNLOCKED!`);
+  };
+  window._buyUpgrade = (id) => {
+    const u = UPGRADES.find(x => x.id === id);
+    const lvl = saveData.upgrades[id] || 1;
+    if (lvl >= 5) return;
+    const cost = u.baseCost * lvl;
+    if (saveData.feathers < cost) { showToast('NEED MORE GOLDEN COINS!'); return; }
+    saveData.feathers -= cost; saveData.upgrades[id] = lvl + 1;
+    persistSave(); audio.powerup(); updateTopHUD(); renderSanctuaryModal(); showToast(`${u.name} LV.${lvl + 1}!`);
+  };
+  function advanceMissions(type, amount, isMax = false) {
+    saveData.missions.forEach(m => {
+      if (m.type !== type) return;
+      m.progress = isMax ? Math.max(m.progress, amount) : m.progress + amount;
+    });
+  }
+  window._claimMission = (idx) => {
+    const m = saveData.missions[idx];
+    if (!m || m.progress < m.target) return;
+    saveData.feathers += m.reward;
+    spawnConfetti(28);
+    audio.powerup(); showToast(`+${m.reward} GOLDEN COINS!`);
+    const tpl = MISSION_POOL[Math.floor(Math.random() * MISSION_POOL.length)];
+    saveData.missions[idx] = { id: Date.now(), ...tpl, progress: 0 };
+    persistSave(); updateTopHUD(); renderSanctuaryModal();
+  };
+
+  // --------------------------------------------------------------------------
+  // 12. CONTROLS & EVENT LISTENERS (INCLUDING INTERACTIVE TITLE BIRD!)
+  // --------------------------------------------------------------------------
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.init();
+    if (gameState === STATE.TITLE) {
+      // Tap the bird on the title screen for a hilarious flip & chirp!
+      const rect = canvas.getBoundingClientRect();
+      const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+      const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+      if (Math.hypot(lx - bird.x, ly - bird.y) < 38) {
+        bird.spinBoost = 6.28;
+        bird.scaleX = 1.32; bird.scaleY = 0.72;
+        setBirdMood('happy', 0.9);
+        if (getEquippedBird().id === 'duck') audio.quack();
+        else audio.closeCall();
+        const hatQuip = getEquippedHat().id !== 'none' ? getEquippedHat().quip : FUNNY_QUIPS[Math.floor(Math.random() * FUNNY_QUIPS.length)];
+        sayQuip(hatQuip, 1.2);
+        for (let i = 0; i < 6; i++) {
+          spawnParticle(bird.x, bird.y - 6, (Math.random() - 0.5) * 60, -25 - Math.random() * 35, 2, i % 2 === 0 ? '#f472b6' : '#fde047', 0.8, i % 2 === 0 ? 'heart' : 'note');
+        }
+      }
+      return;
+    }
+    if (e.button === 2) { triggerActiveSkill(); return; }
+    if (gameState === STATE.READY || gameState === STATE.PLAYING) flapWing();
+  });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  document.getElementById('btnSkill').addEventListener('pointerdown', (e) => {
+    e.stopPropagation(); e.preventDefault(); triggerActiveSkill();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (gameState === STATE.READY || gameState === STATE.PLAYING) {
+        e.preventDefault(); audio.init(); flapWing();
+      }
+    } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') {
+      if (gameState === STATE.PLAYING) { e.preventDefault(); triggerActiveSkill(); }
+    } else if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (gameState === STATE.PLAYING) setPaused(true);
+      else if (gameState === STATE.PAUSED) setPaused(false);
+    }
+  });
+
+  function setPaused(p) {
+    if (p && gameState === STATE.PLAYING) {
+      gameState = STATE.PAUSED;
+      document.getElementById('pauseModal').classList.remove('hidden');
+    } else if (!p && gameState === STATE.PAUSED) {
+      gameState = STATE.PLAYING;
+      document.getElementById('pauseModal').classList.add('hidden');
+    }
+  }
+
+  document.querySelectorAll('.mode-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('glass-active'));
+      btn.classList.add('glass-active');
+      selectedMode = btn.dataset.mode;
+      updateTopHUD();
+    });
+  });
+
+  document.querySelectorAll('.sanct-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sanct-tab').forEach(b => b.classList.remove('glass-active'));
+      btn.classList.add('glass-active');
+      const tab = btn.dataset.tab;
+      ['pets', 'trails', 'upgrades', 'missions'].forEach(t => {
+        const panel = document.getElementById('tabPanel' + t.charAt(0).toUpperCase() + t.slice(1));
+        panel.classList.toggle('hidden', t !== tab);
+      });
+    });
+  });
+
+  document.getElementById('btnTakeFlight').addEventListener('click', () => { audio.init(); resetRun(true); });
+  document.getElementById('btnPlayAgain').addEventListener('click', () => resetRun(true));
+  document.getElementById('btnGoTitle').addEventListener('click', () => showTitleUI());
+  document.getElementById('btnPause').addEventListener('click', () => setPaused(true));
+  document.getElementById('btnResume').addEventListener('click', () => setPaused(false));
+  document.getElementById('btnPauseRestart').addEventListener('click', () => resetRun(true));
+  document.getElementById('btnPauseMenu').addEventListener('click', () => showTitleUI());
+
+  document.getElementById('btnToggleAudio').addEventListener('click', () => {
+    saveData.audioEnabled = !saveData.audioEnabled; persistSave(); audio.init(); updateTopHUD();
+  });
+
+  document.getElementById('btnOpenBiomes').addEventListener('click', () => { renderBiomesModal(); document.getElementById('biomesModal').classList.remove('hidden'); });
+  document.getElementById('btnCloseBiomes').addEventListener('click', () => document.getElementById('biomesModal').classList.add('hidden'));
+  document.getElementById('btnAutoCycle').addEventListener('click', () => { saveData.autoCycleBiomes = !saveData.autoCycleBiomes; persistSave(); renderBiomesModal(); });
+
+  document.getElementById('btnOpenRoster').addEventListener('click', () => { renderRosterModal(); document.getElementById('rosterModal').classList.remove('hidden'); });
+  document.getElementById('btnCloseRoster').addEventListener('click', () => { document.getElementById('rosterModal').classList.add('hidden'); cancelAnimationFrame(rosterAnimId); });
+
+  document.getElementById('btnOpenHats').addEventListener('click', () => { renderHatsModal(); document.getElementById('hatsModal').classList.remove('hidden'); });
+  document.getElementById('btnCloseHats').addEventListener('click', () => { document.getElementById('hatsModal').classList.add('hidden'); cancelAnimationFrame(hatsAnimId); });
+
+  document.getElementById('btnOpenSanctuary').addEventListener('click', () => { renderSanctuaryModal(); document.getElementById('sanctuaryModal').classList.remove('hidden'); });
+  document.getElementById('btnCloseSanctuary').addEventListener('click', () => document.getElementById('sanctuaryModal').classList.add('hidden'));
+
+  // --------------------------------------------------------------------------
+  // 13. MAIN GAME LOOP
+  // --------------------------------------------------------------------------
+  let lastTs = 0;
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const rawDt = Math.min(Math.max((ts - lastTs) / 1000, 0.001), 0.05);
+    lastTs = ts;
+    update(rawDt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  window.onload = () => {
+    updateTopHUD();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
+</body>
+</html>
